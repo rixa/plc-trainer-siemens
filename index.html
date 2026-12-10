@@ -1,0 +1,1648 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PLC Trainer — Siemens Style | TIA Portal / S7-1200</title>
+<style>
+  /* PLC Trainer — Siemens Style v1.0 (TIA Portal / SIMATIC S7-1200, CPU 1214C) */
+  :root{
+    --bg:#E8E8E8; --panel:#ffffff; --panel2:#f2f5f7; --line:#c8d2dc;
+    --text:#1c2733; --muted:#5a6b7c; --accent:#009999; --accent-d:#007a7a;
+    --green:#00a000; --amber:#e69c00; --blue:#2456a6; --rail:#8fa8bf;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text)}
+  header{background:linear-gradient(135deg,#007a7a,#009999);border-bottom:3px solid var(--accent-d);padding:16px 20px;color:#fff}
+  header h1{margin:0;font-size:22px}
+  header h1 span{color:#c8f2f2}
+  header p{margin:4px 0 0;color:#d6f2f2;font-size:13px}
+  .online-badge{display:none;background:#ff7a00;color:#fff;font-weight:700;font-size:12px;border-radius:6px;padding:3px 10px;margin-left:10px;vertical-align:middle}
+  .online-badge.on{display:inline-block}
+  nav{display:flex;gap:8px;padding:12px 20px 0;flex-wrap:wrap}
+  nav button{background:#fff;color:var(--text);border:1px solid var(--line);border-radius:8px 8px 0 0;padding:10px 16px;font-size:14.5px;cursor:pointer}
+  nav button.active{background:var(--panel);border-bottom:1px solid var(--panel);color:var(--accent-d);font-weight:700}
+  main{padding:14px 16px;max-width:none;width:100%;margin:0 auto}
+  section.tab{display:none;background:var(--panel);border:1px solid var(--line);border-radius:0 10px 10px 10px;padding:20px}
+  section.tab.active{display:block}
+  h2{margin-top:0;font-size:19px}
+  h3{color:var(--accent-d);margin:22px 0 8px}
+  p,li{line-height:1.55;font-size:14.5px}
+  .muted{color:var(--muted)}
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin:14px 0}
+  .card{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:14px}
+  .card h4{margin:6px 0 4px;font-size:15px}
+  .card p{margin:4px 0;font-size:13.5px;color:var(--muted)}
+  .symbox{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px;text-align:center;min-height:64px;display:flex;align-items:center;justify-content:center}
+  table{border-collapse:collapse;width:100%;margin:10px 0;font-size:14px}
+  th,td{border:1px solid var(--line);padding:7px 10px;text-align:left}
+  th{background:var(--panel2)}
+  code{background:#eef3f6;padding:1px 6px;border-radius:4px;font-family:ui-monospace,Menlo,monospace;font-size:13px;color:#8a5f00}
+  .btn{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:9px 16px;font-size:14px;cursor:pointer;font-weight:600}
+  .btn.secondary{background:#fff;border:1px solid var(--line);color:var(--text)}
+  .btn.green{background:#128a3e}
+  .btn.small{padding:2px 8px;font-size:12px}
+  .btn.sel{outline:2px solid var(--amber)}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;align-items:center}
+  .status{font-weight:700}
+  .status.run{color:var(--green)} .status.stop{color:var(--amber)}
+  .note{background:#e6f4f4;border-left:4px solid var(--accent);padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0;font-size:14px}
+  details{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:12px 0}
+  details summary{cursor:pointer;font-weight:600;color:var(--accent-d);font-size:14.5px}
+  details[open] summary{margin-bottom:8px}
+  .guide{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
+  .guide h4{margin:0 0 8px}
+  .guide p{margin:6px 0}
+  /* IO */
+  .io-panel{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+  @media(max-width:760px){.io-panel{grid-template-columns:1fr}}
+  .io-box{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px}
+  .io-box h4{margin:0 0 10px;font-size:14px;color:var(--muted)}
+  .io-grid{display:flex;gap:8px;flex-wrap:wrap}
+  .xbtn{background:#fff;border:2px solid var(--line);color:var(--text);border-radius:8px;padding:8px 0;width:64px;cursor:pointer;font-weight:700;font-size:13px}
+  .xbtn.on{border-color:var(--green);color:var(--green);box-shadow:0 0 8px rgba(0,160,0,.35)}
+  .xbtn.sensor{border-style:dashed;cursor:default}
+  .xbtn small{display:block;font-size:9px;font-weight:400;color:var(--muted)}
+  .lamp{width:64px;text-align:center;font-weight:700;font-size:13px}
+  .lamp .dot{width:26px;height:26px;border-radius:50%;background:#dfe6ec;border:2px solid var(--line);margin:0 auto 4px}
+  .lamp.on .dot{background:var(--amber);border-color:var(--amber);box-shadow:0 0 12px rgba(230,156,0,.7)}
+  .lamp.on{color:#b97d00}
+  /* TIA Portal style ladder */
+  .gx{background:#fff;color:#111;border:2px solid #7a8a9c;border-radius:4px;overflow-x:auto;font-family:"MS Gothic",ui-monospace,Menlo,monospace}
+  .gx-title{background:var(--accent);color:#fff;padding:5px 10px;font-size:12.5px;font-weight:700}
+  .gx-body{padding:8px 10px;min-width:560px}
+  .gx-rung{display:flex;align-items:stretch;margin-bottom:8px}
+  .gx-step{width:34px;flex:none;color:var(--accent-d);font-size:11px;text-align:right;padding-right:6px;padding-top:16px}
+  .gx-rail{width:3px;background:#111;flex:none}
+  .gx-branches{flex:1;display:flex;flex-direction:column;gap:8px;justify-content:center}
+  .gx-branch{display:flex;align-items:center}
+  .gx-wire{height:2px;background:#111;flex:1;min-width:16px}
+  .gx-wire.hot{background:var(--green);box-shadow:0 0 4px rgba(0,160,0,.5)}
+  .gx-wire.cold{background:var(--blue)}
+  .gx-el{text-align:center;flex:none;padding:0 1px}
+  .gx-el .dev{font-size:12.5px;font-weight:700;height:auto;min-height:14px;line-height:1.15;color:#111;max-width:78px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .gx-el.hot .dev{color:var(--green)}
+  .gx-el.cold .dev{color:var(--blue)}
+  .gx-el .devcode{font-size:11px;font-weight:700;color:#222}
+  .gx-el.hot .devcode{color:var(--green)}
+  .gx-el.cold .devcode{color:var(--blue)}
+  .gx-el.hot svg line,.gx-el.hot svg circle,.gx-el.hot svg rect:not(.wbg){stroke:var(--green)}
+  .gx-el.hot svg text{fill:var(--green)}
+  .gx-el.cold svg line,.gx-el.cold svg circle,.gx-el.cold svg rect:not(.wbg){stroke:var(--blue)}
+  .gx-el.cold svg text{fill:var(--blue)}
+  .gx-out{display:flex;align-items:center;flex:none}
+  .gx-end{color:#111;font-size:13px;font-weight:700;padding-left:40px}
+  /* network header (TIA: "Network 1" + title + comment) */
+  .nw-head{background:#e6f4f4;border-left:4px solid var(--accent);border-radius:0 6px 6px 0;padding:5px 10px;margin:10px 0 2px;font-size:13px;color:var(--text);display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+  .nw-head b{color:var(--accent-d)}
+  .nw-head .nw-comment{color:var(--muted);font-style:italic;font-size:12.5px}
+  .nw-head input{border:1px solid transparent;background:transparent;font-size:13px;padding:2px 4px;border-radius:4px;color:var(--text)}
+  .nw-head input:hover,.nw-head input:focus{border-color:var(--line);background:#fff;outline:none}
+  .nw-head input.nw-title{font-weight:700;color:var(--accent-d);min-width:180px}
+  .nw-head input.nw-comment{font-style:italic;color:var(--muted);min-width:220px;flex:1}
+  .nw-head .del{background:none;border:none;color:#d33;cursor:pointer;font-size:13px;padding:0 2px}
+  /* editor ladder (TIA white style, compact geometry like Mitsubishi v5.10–v5.13) */
+  .rung{display:flex;align-items:stretch;margin:0 0 18px;min-width:520px}
+  .rail{width:3px;background:#111;flex:none}
+  .rungnum{color:var(--accent-d);font-size:11px;width:34px;flex:none;padding-top:26px;text-align:right;padding-right:6px}
+  .branches{flex:1;display:flex;flex-direction:column;gap:4px;justify-content:center;padding:0}
+  .branch{display:flex;align-items:center;gap:2px;flex-wrap:wrap}
+  .wire{height:2px;background:#111;flex:1;min-width:14px}
+  .wire.hot{background:var(--green);box-shadow:0 0 4px rgba(0,160,0,.5)}
+  .wire.cold{background:var(--blue)}
+  .el{text-align:center;flex:none;padding:0 1px;min-width:74px}
+  .el .dev{font-size:12.5px;font-weight:700;height:16px;color:#111}
+  .el.hot .dev{color:var(--green)}
+  .el.cold .dev{color:var(--blue)}
+  .el.hot svg line,.el.hot svg circle,.el.hot svg rect:not(.wbg){stroke:var(--green)}
+  .el.hot svg text{fill:var(--green)}
+  .el.cold svg line,.el.cold svg circle,.el.cold svg rect:not(.wbg){stroke:var(--blue)}
+  .el.cold svg text{fill:var(--blue)}
+  .el .tcval{font-size:10.5px;color:#333;text-align:center;margin-top:1px;min-height:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .el.hot .tcval{color:var(--green);font-weight:700}
+  .el.cold .tcval{color:var(--blue)}
+  .el .ctrl{margin-top:2px;white-space:nowrap}
+  .el select,.el input{background:#fff;color:#111;border:1px solid #9aa7b4;border-radius:4px;font-size:12px;padding:2px;max-width:100%}
+  .el .del{background:none;border:none;color:#d33;cursor:pointer;font-size:12px;padding:0 2px}
+  .branchadd{flex:none;margin-left:4px}
+  .boxadd{flex:none;margin-left:4px}
+  /* cabang OR per-kontak: loop di bawah kontak, cuma sejajar kontak itu saja */
+  .oradd{flex:none;margin-left:2px}
+  .orwrap{border-left:2px solid #111;border-right:2px solid #111;border-bottom:2px solid #111;margin:3px 10px 0;padding:5px 2px 2px}
+  .orel{text-align:center}
+  .orel .dev{font-size:12.5px;font-weight:700;height:auto;min-height:14px;line-height:1.15;color:#111}
+  .orel.hot .dev{color:var(--green)}
+  .orel.cold .dev{color:var(--blue)}
+  .orel .devcode{font-size:9px;font-weight:400;color:#555}
+  .orel.hot .devcode{color:var(--green)}
+  .orel.cold .devcode{color:var(--blue)}
+  .orel.hot svg line,.orel.hot svg circle,.orel.hot svg rect:not(.wbg){stroke:var(--green)}
+  .orel.hot svg text{fill:var(--green)}
+  .orel.cold svg line,.orel.cold svg circle,.orel.cold svg rect:not(.wbg){stroke:var(--blue)}
+  .orel.cold svg text{fill:var(--blue)}
+  .orel .ctrl{margin-top:2px;white-space:nowrap}
+  .orel select{background:#fff;color:#111;border:1px solid #9aa7b4;border-radius:4px;font-size:12px;padding:2px;max-width:100%}
+  .orel .del{background:none;border:none;color:#d33;cursor:pointer;font-size:12px;padding:0 2px}
+  .outbox{display:flex;align-items:center;gap:2px;flex:none}
+  .outstack{display:flex;flex-direction:column;gap:6px}
+  .rungtools{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 10px 40px;padding:0 0 6px;border-bottom:2px solid #475569}
+  /* simulasi mesin Mode Bebas (2D ringan) */
+  .simpanel{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px;margin:12px 0}
+  .stickybar{position:sticky;top:0;z-index:60;background:var(--panel);padding:8px 0 4px;margin:0 0 6px}
+  .simpanel h4{margin:0 0 10px;font-size:14px;color:var(--muted)}
+  .simgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+  .simcard{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}
+  .simcard svg{width:100%;max-width:150px;height:auto;display:block;margin:0 auto}
+  .simcard .simlabel{font-weight:700;font-size:13px;margin-top:6px;color:var(--text)}
+  .simcard .simstate{font-size:12px;color:var(--muted)}
+  .simcard.on .simstate{color:var(--green);font-weight:700}
+  .simcard .rotor{transform-box:fill-box;transform-origin:center}
+  .simcard.on .rotor{animation:simspin .7s linear infinite}
+  .simcard .roller{transform-box:fill-box;transform-origin:center}
+  .simcard.on .roller{animation:simspin .9s linear infinite}
+  .simcard .beltline{stroke-dasharray:8 6}
+  .simcard.on .beltline{animation:simbelt .5s linear infinite}
+  .simcard .boxmove{transform-box:fill-box}
+  .simcard.on .boxmove{animation:simbox 2.4s linear infinite}
+  .simcard.on .bulb{fill:#ffb020;stroke:#ffb020;filter:drop-shadow(0 0 8px rgba(255,176,32,.8))}
+  .labelbox{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:0 0 8px}
+  .labelbox summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--muted)}
+  .labelgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:6px;margin-top:8px}
+  .labelgrid label{font-size:11px;font-weight:700;color:var(--muted)}
+  .labelgrid input{width:100%;margin-top:2px;background:#fff;color:var(--text);border:1px solid var(--line);border-radius:6px;font-size:12px;padding:4px 6px;box-sizing:border-box}
+  .lamp small{display:block;font-size:9px;font-weight:400}
+  .el .dev{height:auto;min-height:14px;line-height:1.15}
+  .el .devcode{font-size:9px;font-weight:400;color:#555}
+  .el.hot .devcode{color:var(--green)}
+  .el.cold .devcode{color:var(--blue)}
+  .mon .moncode{font-size:11px;color:var(--muted);font-weight:400}
+  #tab-bebas .simlabel .simcode{display:block;font-size:10px;font-weight:400;color:var(--muted)}
+  #tab-bebas .simgrid{grid-template-columns:repeat(6,1fr);gap:8px}
+  #tab-bebas .simcard{padding:6px}
+  #tab-bebas .simcard svg{max-width:84px}
+  #tab-bebas .simcard .simlabel{font-size:12px;margin-top:2px}
+  #tab-bebas .simcard .simstate{font-size:11px}
+  @media(max-width:1100px){#tab-bebas .simgrid{grid-template-columns:repeat(4,1fr)}}
+  @media(max-width:760px){#tab-bebas .simgrid{grid-template-columns:repeat(2,1fr)}}
+  @keyframes simspin{to{transform:rotate(360deg)}}
+  @keyframes simbelt{to{stroke-dashoffset:-14}}
+  @keyframes simbox{0%{transform:translateX(0)}80%{transform:translateX(74px)}100%{transform:translateX(74px)}}
+  .monitor{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:12px}
+  .mon{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;font-family:ui-monospace,Menlo,monospace}
+  .mon b{color:var(--accent-d)}
+  .mon .on{color:var(--green);font-weight:700}
+  /* machine */
+  .machine{background:#0b0f14;border:1px solid var(--line);border-radius:10px;padding:10px;margin:12px 0}
+  .machine svg{width:100%;height:auto;display:block}
+  .devlist{margin:12px 0}
+  .devlist h4{margin:0 0 8px;font-size:14px;color:var(--accent-d)}
+  .devrow{display:flex;gap:10px;align-items:flex-start;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 10px;margin:6px 0;font-size:13.5px;line-height:1.45}
+  .devrow code{flex:none;min-width:64px;text-align:center}
+  .ex{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
+  .ex h4{margin:0 0 6px}
+  .ex .result{margin-top:8px;font-weight:700}
+  .ok{color:var(--green)} .bad{color:#d33}
+  footer{padding:16px 20px;color:var(--muted);font-size:12.5px;text-align:center}
+  /* geometri ringkas (ikut Mitsubishi v5.10–v5.13): label 16px + simbol 30px ->
+     garis kabel di 31px dari atas elemen. Loop OR: vertikal .orvert dari garis
+     kabel turun ke kontak loop (top -41px, bottom 35px; kotak timer -52px
+     karena elemennya lebih tinggi 11px oleh .tcval). */
+  .branch{align-items:flex-start;gap:0}
+  .wire{margin-top:31px}
+  .outbox{align-items:flex-start;gap:0}
+  .el{position:relative}
+  .el .dev{height:16px}
+  .el .tcval{margin-top:0;height:11px}
+  .el .ctrl{margin-top:0;height:22px;overflow:hidden;padding:0 10px}
+  .el svg{display:block;margin:0 auto;position:relative;z-index:1}
+  .elwire{position:absolute;left:0;right:0;top:31px;height:2px;background:#111;z-index:0}
+  .elwire.hot{background:var(--green);box-shadow:0 0 4px rgba(0,160,0,.5)}
+  .elwire.cold{background:var(--blue)}
+  .orel{position:relative}
+  .orel .dev{height:16px}
+  .orel .ctrl{margin-top:0;height:22px;overflow:hidden}
+  .orel svg{display:block;margin:0 auto;position:relative;z-index:1}
+  .orel.hot .elwire{background:var(--green);box-shadow:0 0 4px rgba(0,160,0,.5)}
+  .orel.cold .elwire{background:var(--blue)}
+  .orwrap{position:relative;margin:3px 4px 0;padding:0;border:none}
+  .orvert{position:absolute;top:-41px;bottom:35px;width:2px;background:#111}
+  .orvert-l{left:0}
+  .orvert-r{right:0}
+  .orvert-bx{top:-52px}
+  .orvert.hot{background:var(--green);box-shadow:0 0 4px rgba(0,160,0,.5)}
+  .orvert.cold{background:var(--blue)}
+  .branches{position:relative}
+  .wirebus{position:absolute;right:0;width:2px;background:#111;display:none}
+  .wirebus.hot{background:var(--green)}
+  .wirebus.cold{background:var(--blue)}
+  .rungnum{padding-top:26px}
+  /* Contoh (TIA): sama, garis di 43px (label 28px) */
+  .gx-branch{align-items:flex-start;gap:0}
+  .gx-wire{margin-top:43px}
+  .gx-el{position:relative}
+  .gx-el .dev{height:28px}
+  .gx-el .elwire{top:43px}
+  .gx-el svg{display:block;margin:0 auto;position:relative;z-index:1}
+  .gx-out{align-items:flex-start;gap:0}
+  .gx-branches{position:relative}
+  .gx-step{padding-top:38px}
+  .el.boxel,.gx-el.boxel{min-width:124px}
+  .el.boxel .dev,.gx-el.boxel .dev{max-width:none;white-space:nowrap;overflow:visible;text-overflow:clip}
+</style>
+</head>
+<body>
+<header>
+  <h1>PLC Trainer <span>— Siemens Style</span> <span class="online-badge" id="onlineBadge">● ONLINE</span></h1>
+  <p>Pengenalan PLC Siemens (TIA Portal / SIMATIC S7-1200, CPU 1214C): alamat %I · %Q · %M — contoh rangkaian pabrik dengan simulasi mesin bergerak dan editor ladder bebas (Networks).</p>
+</header>
+<nav>
+  <button data-tab="introductions" class="active">📖 Introductions</button>
+  <button data-tab="contoh">🏭 Contoh Simulasi</button>
+  <button data-tab="bebas">🛠️ Mode Bebas</button>
+</nav>
+<main>
+<!-- ============ BELAJAR ============ -->
+<section id="tab-introductions" class="tab active">
+  <h2>📖 Introductions — Dasar PLC Siemens</h2>
+
+  <h3>1. Apa itu PLC?</h3>
+  <div class="note"><b>Intinya:</b> PLC itu otaknya mesin — dia membaca tombol &amp; sensor, lalu menyalakan atau mematikan motor/lampu sesuai program yang kita buat.</div>
+  <ol>
+    <li><b>Input masuk</b> — tombol ditekan? sensor aktif?</li>
+    <li><b>Program diproses</b> — PLC mengecek aturan yang kita buat.</li>
+    <li><b>Output keluar</b> — motor, lampu, solenoid dinyalakan atau dimatikan.</li>
+  </ol>
+  <details><summary>🔍 Cara PLC bekerja: scan cycle (klik untuk buka)</summary>
+    <p>PLC mengulang 4 langkah ini terus-menerus, cepat banget (hitungan milidetik). Satu putaran disebut <b>1 scan</b>:</p>
+    <ol>
+      <li><b>Baca semua input</b> (tombol ditekan? sensor aktif?)</li>
+      <li><b>Jalankan program</b> dari Network paling atas sampai bawah</li>
+      <li><b>Tulis output</b> (nyalakan/matikan %Q)</li>
+      <li>Ulangi lagi dari langkah 1</li>
+    </ol>
+    <p>Di trainer ini, 1 scan = 100 ms supaya kamu bisa <i>melihat</i> prosesnya. PLC asli jauh lebih cepat (1–10 ms per scan).</p>
+  </details>
+
+  <h3>2. Software-nya: TIA Portal &amp; CPU S7-1200</h3>
+  <div class="note"><b>Intinya:</b> <b>TIA Portal</b> itu software-nya Siemens (kayak GX Works-nya Mitsubishi), bahasa ladder-nya disebut <b>LAD</b>. Program utama tinggal di blok <b>Main [OB1]</b>.</div>
+  <ul>
+    <li><b>CPU 1214C</b> — CPU yang paling umum buat pemula: 14 input digital + 10 output digital onboard.</li>
+    <li>Program ditulis per <b>Network</b> (bukan "rung") — tiap Network punya nomor, judul, dan komentar.</li>
+    <li>Skill ladder yang kamu pelajari di Mitsubishi kepakai di sini — bedanya cuma "bahasa alamat" dan bentuk timer/counter-nya.</li>
+  </ul>
+
+  <h3>3. Alamat Siemens (%I / %Q / %M)</h3>
+  <div class="note"><b>Intinya:</b> alamat Siemens pakai format <b>byte.bit</b> — <code>%I0.0</code> artinya input byte 0 bit 0. Tanda <code>%</code> itu standar IEC, selalu ditulis di TIA Portal.</div>
+  <table>
+    <tr><th>Alamat</th><th>Arti</th><th>Contoh</th><th>Keterangan</th></tr>
+    <tr><td><code>%I</code></td><td>Input</td><td><code>%I0.0, %I0.1…</code></td><td>Tombol, sensor, limit switch.</td></tr>
+    <tr><td><code>%Q</code></td><td>Output</td><td><code>%Q0.0, %Q0.1…</code></td><td>Motor (via kontaktor), lampu, solenoid.</td></tr>
+    <tr><td><code>%M</code></td><td>Memori</td><td><code>%M0.0, %M0.1…</code></td><td>Relay internal — "memori" di dalam PLC, dipakai untuk logika bantu.</td></tr>
+  </table>
+  <div class="note">⚠️ <b>Penomoran Siemens itu desimal byte.bit:</b> bit per byte cuma 0–7 — habis <code>%I0.7</code> lanjut <code>%I1.0</code> (tidak ada %I0.8). Beda dari Mitsubishi yang oktal (habis X7 → X10).</div>
+  <p>Di trainer ini dipakai byte 0 saja: input <code>%I0.0</code>–<code>%I0.7</code>, output <code>%Q0.0</code>–<code>%Q0.7</code> — persis jangkauan X0–X7 / Y0–Y7 di trainer Mitsubishi, jadi semua rangkaian bisa dipetakan 1:1.</p>
+
+  <h3>4. Network, bukan rung</h3>
+  <div class="note"><b>Intinya:</b> satu Network = satu baris ladder = satu output (atau satu kotak timer/counter). Tiap Network punya header: nomor, judul, dan komentar satu baris — supaya orang lain gampang baca programmu.</div>
+  <ul>
+    <li>Network dibaca <b>atas → bawah, kiri → kanan</b>.</li>
+    <li><b>Satu tag = satu coil</b> di seluruh program — kalau dua kondisi menggerakkan satu output, gabung jadi satu Network pakai cabang paralel (OR). Ini aturan keras di TIA Portal.</li>
+  </ul>
+
+  <h3>5. Timer itu kotak: TON / TOF / TP</h3>
+  <div class="note"><b>Intinya:</b> di Siemens, timer itu <b>kotak di tengah Network</b>, bukan coil di ujung rung. Kotak ini punya pin: <code>IN</code> (mulai), <code>PT</code> (preset, format <code>T#5s</code>), <code>Q</code> (output, nyala kalau waktu tercapai), <code>ET</code> (waktu yang sudah berjalan). Tiap kotak timer punya <b>Instance DB sendiri</b> — mis. <code>"StarDelta_Timer_DB"</code> — dan outputnya dibaca sebagai <code>"StarDelta_Timer_DB".Q</code>.</div>
+  <table>
+    <tr><th>Kotak</th><th>Arti</th><th>Perilaku</th></tr>
+    <tr><td><code>TON</code></td><td>On-delay (tunda nyala)</td><td>Q = 1 setelah IN terus 1 selama PT. IN turun → Q dan ET langsung reset.</td></tr>
+    <tr><td><code>TOF</code></td><td>Off-delay (tunda mati)</td><td>Q = 1 selama IN = 1, tetap 1 selama PT setelah IN turun, lalu 0.</td></tr>
+    <tr><td><code>TP</code></td><td>Pulse (denyut sekali)</td><td>Q = 1 selama PT penuh begitu IN naik; IN berubah selama berjalan tidak berpengaruh.</td></tr>
+  </table>
+  <p>Preset ditulis format TIME: <code>T#500ms</code>, <code>T#3s</code>, <code>T#2m</code>. Di trainer ini preset diisi dalam detik (mis. 5 = <code>T#5s</code>).</p>
+
+  <h3>6. Counter itu kotak: CTU</h3>
+  <div class="note"><b>Intinya:</b> counter juga kotak dengan Instance DB sendiri. <code>CTU</code> = count-up: pin <code>CU</code> (naik 1 tiap pulsa naik), <code>R</code> (reset hitungan ke 0), <code>PV</code> (preset angka), <code>Q</code> (1 saat hitungan ≥ PV), <code>CV</code> (hitungan berjalan). Pin <code>R</code> prioritas atas <code>CU</code>.</div>
+
+  <h3>7. Simbol ladder</h3>
+  <div class="note"><b>Intinya:</b> ladder dibaca seperti rangkaian listrik: arus mengalir dari <b>rel kiri</b> ke <b>rel kanan</b> melewati kontak, lalu menghidupkan coil di ujung kanan.</div>
+  <table>
+    <tr><th>Simbol</th><th>Nama</th><th>Arti</th></tr>
+    <tr><td><code>—| |—</code></td><td>Kontak NO</td><td>Nyambung saat bit = 1.</td></tr>
+    <tr><td><code>—|/|—</code></td><td>Kontak NC</td><td>Nyambung saat bit = 0 (putus saat 1). Dipakai buat STOP / interlock.</td></tr>
+    <tr><td><code>—( )—</code></td><td>Coil OUT</td><td>Output biasa, mengikuti kondisi Network.</td></tr>
+    <tr><td><code>—(S)—</code></td><td>Set coil</td><td>Mengunci ON sampai di-reset.</td></tr>
+    <tr><td><code>—(R)—</code></td><td>Reset coil</td><td>Mematikan bit yang di-SET.</td></tr>
+    <tr><td><code>[TON] / [CTU]</code></td><td>Kotak timer/counter</td><td>Timer/counter IEC dengan pin IN/PT/Q/ET atau CU/R/PV/Q/CV.</td></tr>
+  </table>
+  <p>Seri = AND (semua harus nyambung). Paralel/cabang = OR (salah satu nyambung cukup).</p>
+
+  <h3>8. Pola dasar yang wajib hafal</h3>
+  <ul>
+    <li><b>Seal-in (start-stop):</b> kontak output sendiri diparalel dengan tombol START → motor tetap jalan walau START dilepas. Kontak NC STOP memutus kuncinya. Ini rangkaian paling dasar di semua panel.</li>
+    <li><b>Interlock:</b> kontak NC lawan dipasang di Network masing-masing → dua output tidak bisa ON bersamaan (mis. forward/reverse, star/delta).</li>
+    <li><b>STOP fail-safe:</b> tombol STOP di lapangan dikabel <b>NC</b> — input <code>%I0.1</code> = 1 saat tombol TIDAK ditekan, jadi kontak NC di program tetap dipakai. Motor berhenti saat tombol ditekan <b>DAN</b> saat kabel putus. Ini penting dan sering ditanya di wawancara.</li>
+    <li><b>Timer berantai:</b> kotak timer berikutnya mulai saat <code>.Q</code> timer sebelumnya nyala; timer terakhir me-reset yang pertama → siklus berputar (lampu lalu lintas, flasher).</li>
+    <li><b>Counter + sensor:</b> tiap pulsa sensor menaikkan CV; kontak NC <code>"Counter_DB".Q</code> memutus seal-in saat target tercapai → berhenti otomatis (konveyor penghitung).</li>
+  </ul>
+
+  <h3>9. Mitsubishi → Siemens (kalau kamu sudah hafal Mitsubishi)</h3>
+  <table>
+    <tr><th>Fungsi</th><th>Mitsubishi</th><th>Siemens S7-1200</th></tr>
+    <tr><td>Input</td><td><code>X0–X7</code></td><td><code>%I0.0–%I0.7</code></td></tr>
+    <tr><td>Output</td><td><code>Y0–Y7</code></td><td><code>%Q0.0–%Q0.7</code></td></tr>
+    <tr><td>Relay internal</td><td><code>M0, M1…</code></td><td><code>%M0.0, %M0.1…</code></td></tr>
+    <tr><td>Rung</td><td>Rung</td><td><b>Network</b> (ada judul + komentar)</td></tr>
+    <tr><td>Timer</td><td>Coil <code>OUT T0 K30</code></td><td>Kotak <code>TON</code>, <code>PT = T#3s</code>, Instance DB</td></tr>
+    <tr><td>Counter</td><td>Coil <code>C0 K5</code> + <code>RST</code></td><td>Kotak <code>CTU</code>, <code>PV = 5</code>, reset pin <code>R</code></td></tr>
+    <tr><td>Selalu ON (M8000)</td><td><code>M8000</code></td><td>Bit <code>%M0.7</code> "System_Run" yang di-SET, atau seal-in sekali jalan</td></tr>
+    <tr><td>Kedip 1 detik (M8013)</td><td><code>M8013</code></td><td>Clock memory bit 1 Hz, atau dua TON berantai</td></tr>
+    <tr><td>Kabel nyala (monitor)</td><td>Biru = ON</td><td><b>Hijau = ON, biru = OFF</b> — jangan ketuker!</td></tr>
+  </table>
+
+  <h3>10. Yang belum ada di trainer ini</h3>
+  <p class="muted">Analog (<code>%IW</code>/<code>%QW</code>), Data Block global, instruksi perbandingan &amp; aritmetika (CMP/ADD/MOVE), SCL/STL, PID, High-Speed Counter, PROFINET/hardware config, PLCSIM. Yang ada sudah mencakup dasar yang paling sering ditanya di tes masuk kerja &amp; dipakai di panel sederhana.</p>
+
+  <div class="note">Siap coba? Lanjut ke tab <b>🏭 Contoh Simulasi</b> — ada rangkaian konveyor, motor, lampu lalu lintas, tangki air, star-delta, dan lainnya yang mesinnya bergerak beneran. Tiap contoh bisa dibuka di <b>Mode Bebas</b> lewat tombol "Buka di Mode Bebas".</div>
+</section>
+<!-- ============ CONTOH & SIMULASI ============ -->
+<section id="tab-contoh" class="tab">
+  <h2>🏭 Contoh Simulasi — Rangkaian Pabrik + Simulasi Mesin</h2>
+  <p class="muted">Pilih contoh, tekan <b>RUN</b>, lalu mainkan tombol inputnya. Ladder digambar gaya TIA Portal — kabel yang bertegangan berwarna <b style="color:#00a000">hijau</b>, yang tidak bertegangan <b style="color:#2456a6">biru</b>. Mesin di bawah bergerak mengikuti output %Q, dan sensornya memberi input %I secara otomatis (tombol bergaris putus-putus).</p>
+
+  <div class="toolbar" id="exPicker"></div>
+  <h3 id="exTitle" style="margin-top:6px"></h3>
+  <p id="exDesc"></p>
+
+  <div class="toolbar">
+    <button class="btn green" id="exBtnRun" onclick="exToggleRun()">▶ RUN</button>
+    <span class="status stop" id="exRunStatus">■ STOP</span>
+    <button class="btn secondary" onclick="exReset()">↺ Reset</button>
+    <button class="btn secondary" onclick="loadIntoEditor(exKey)">🛠️ Buka di Mode Bebas</button>
+  </div>
+
+  <div class="io-panel">
+    <div class="io-box"><h4>INPUT %I — tombol (klik) &amp; sensor (otomatis)</h4><div class="io-grid" id="exInputs"></div></div>
+    <div class="io-box"><h4>OUTPUT %Q — lampu indikator</h4><div class="io-grid" id="exOutputs"></div></div>
+  </div>
+
+  <div class="machine" id="machine"></div>
+  <div class="guide"><h4>🎓 Panduan Step-by-Step</h4><p id="guideText">Tekan tombol di bawah untuk mulai langkah pertama.</p><div class="toolbar"><button class="btn green" id="guideBtn" onclick="guideNext()">▶ Jalankan Langkah Ini</button><button class="btn secondary" onclick="guideReset()">↺ Ulangi Panduan</button><button class="btn secondary" onclick="exStepOnce()">⏭ +1 Scan</button><span class="status" id="exScanInfo">Scan: 0</span></div><p class="muted" id="exEvent">Kejadian terakhir: —</p></div>
+  <div class="gx"><div class="gx-title" id="gxTitle">Main [OB1] — LAD</div><div class="gx-body" id="gxLadder"></div></div>
+  <div class="monitor" id="exMonitor"></div>
+  <div class="devlist" id="exDevices"></div>
+  <div class="note" id="exHow"></div>
+</section>
+
+<!-- ============ MODE BEBAS ============ -->
+<section id="tab-bebas" class="tab">
+  <h2>🛠️ Mode Bebas — Editor Ladder <span style="font-size:13px;color:var(--muted)">Main [OB1] — LAD</span></h2>
+  <p class="muted">Susun Network sendiri: kontak seri (AND), cabang OR (seluruh Network) atau cabang OR per-kontak lewat tombol “+ OR” di tiap kontak — cabangnya cuma sejajar kontak itu saja (mis. seal-in %Q0.0 sejajar %I0.0, STOP %I0.1 tetap seri sesudahnya), output OUT/SET/RST. Timer &amp; counter dipasang sebagai <b>kotak TON/TOF/TP/CTU</b> (gaya Siemens — kotak di tengah Network atau sebagai output Network) lewat tombol “⏱ + Timer Box” / “🔢 + Counter Box”, preset timer dalam detik (format <code>T#5s</code>). Kasih nama sendiri ke perangkat lewat “🏷️ PLC Tags” di bawah (mis. %I0.0 = Start_PB) — kode %I/%Q/%M tetap standar. Tekan <b>RUN</b> dan mainkan input %I0.0–%I0.7. Saat RUN, kabel yang bertegangan berwarna <b style="color:#00a000">hijau</b>, yang tidak bertegangan <b style="color:#2456a6">biru</b>.</p>
+  <div class="stickybar">
+  <div class="toolbar">
+    <button class="btn green" id="btnRun" onclick="toggleRun()">▶ RUN</button>
+    <span class="status stop" id="runStatus">■ STOP</span>
+    <button class="btn secondary" onclick="addNetwork()">+ Network</button>
+    <button class="btn secondary" onclick="resetSim()">↺ Reset Device</button>
+    <button class="btn secondary" onclick="clearProgram()">🗑 Kosongkan Program</button>
+  </div>
+  <div class="io-panel">
+    <div class="io-box"><h4>INPUT — klik untuk ON/OFF</h4><div class="io-grid" id="inputPanel"></div></div>
+    <div class="io-box"><h4>OUTPUT — lampu indikator %Q</h4><div class="io-grid" id="outputPanel"></div></div>
+  </div>
+  </div>
+  <details class="labelbox" id="labelBox">
+    <summary>🏷️ PLC Tags — beri nama sendiri (mis. %I0.0 = Start_PB, %Q0.0 = Motor_Run)</summary>
+    <div class="labelgrid" id="labelGrid"></div>
+  </details>
+  <div class="gx"><div class="gx-title">Main [OB1] — Mode Bebas (Editor Ladder)</div><div class="gx-body" id="ladder"></div></div>
+  <div class="simpanel">
+    <h4>🎛️ Simulasi Mesin — digerakkan output programmu</h4>
+    <div class="simgrid">
+      <div class="simcard" id="simQ0.0">
+        <svg viewBox="0 0 120 90"><rect x="18" y="62" width="84" height="8" rx="2" fill="#33465c"/><circle cx="60" cy="40" r="26" fill="#222e3a" stroke="#8fa8bf" stroke-width="2"/><g class="rotor"><line x1="60" y1="18" x2="60" y2="62" stroke="#3ea6ff" stroke-width="3"/><line x1="38" y1="40" x2="82" y2="40" stroke="#3ea6ff" stroke-width="3"/><line x1="45" y1="25" x2="75" y2="55" stroke="#3ea6ff" stroke-width="3"/><line x1="75" y1="25" x2="45" y2="55" stroke="#3ea6ff" stroke-width="3"/></g><circle cx="60" cy="40" r="6" fill="#8fa8bf"/></svg>
+        <div class="simlabel">%Q0.0 — Motor</div><div class="simstate" id="simQ0.0s">OFF</div>
+      </div>
+      <div class="simcard" id="simQ0.1">
+        <svg viewBox="0 0 120 90"><rect x="18" y="62" width="84" height="8" rx="2" fill="#33465c"/><circle cx="60" cy="40" r="26" fill="#222e3a" stroke="#8fa8bf" stroke-width="2"/><g class="rotor"><line x1="60" y1="18" x2="60" y2="62" stroke="#3ea6ff" stroke-width="3"/><line x1="38" y1="40" x2="82" y2="40" stroke="#3ea6ff" stroke-width="3"/><line x1="45" y1="25" x2="75" y2="55" stroke="#3ea6ff" stroke-width="3"/><line x1="75" y1="25" x2="45" y2="55" stroke="#3ea6ff" stroke-width="3"/></g><circle cx="60" cy="40" r="6" fill="#8fa8bf"/></svg>
+        <div class="simlabel">%Q0.1 — Motor</div><div class="simstate" id="simQ0.1s">OFF</div>
+      </div>
+      <div class="simcard" id="simQ0.2">
+        <svg viewBox="0 0 120 90"><rect x="18" y="62" width="84" height="8" rx="2" fill="#33465c"/><circle cx="60" cy="40" r="26" fill="#222e3a" stroke="#8fa8bf" stroke-width="2"/><g class="rotor"><line x1="60" y1="18" x2="60" y2="62" stroke="#3ea6ff" stroke-width="3"/><line x1="38" y1="40" x2="82" y2="40" stroke="#3ea6ff" stroke-width="3"/><line x1="45" y1="25" x2="75" y2="55" stroke="#3ea6ff" stroke-width="3"/><line x1="75" y1="25" x2="45" y2="55" stroke="#3ea6ff" stroke-width="3"/></g><circle cx="60" cy="40" r="6" fill="#8fa8bf"/></svg>
+        <div class="simlabel">%Q0.2 — Motor</div><div class="simstate" id="simQ0.2s">OFF</div>
+      </div>
+      <div class="simcard" id="simQ0.4">
+        <svg viewBox="0 0 120 90"><line x1="60" y1="8" x2="60" y2="26" stroke="#8fa8bf" stroke-width="3"/><circle class="bulb" cx="60" cy="48" r="20" fill="#2a3644" stroke="#8fa8bf" stroke-width="2"/><rect x="52" y="24" width="16" height="8" rx="2" fill="#8fa8bf"/></svg>
+        <div class="simlabel">%Q0.4 — Lampu</div><div class="simstate" id="simQ0.4s">OFF</div>
+      </div>
+      <div class="simcard" id="simQ0.5">
+        <svg viewBox="0 0 120 90"><line x1="60" y1="8" x2="60" y2="26" stroke="#8fa8bf" stroke-width="3"/><circle class="bulb" cx="60" cy="48" r="20" fill="#2a3644" stroke="#8fa8bf" stroke-width="2"/><rect x="52" y="24" width="16" height="8" rx="2" fill="#8fa8bf"/></svg>
+        <div class="simlabel">%Q0.5 — Lampu</div><div class="simstate" id="simQ0.5s">OFF</div>
+      </div>
+      <div class="simcard" id="simQ0.6">
+        <svg viewBox="0 0 120 90"><g class="boxmove"><rect x="14" y="26" width="18" height="18" rx="2" fill="#ffb020" stroke="#8a5f00" stroke-width="1.5"/></g><rect x="8" y="46" width="104" height="10" rx="5" fill="#222e3a" stroke="#8fa8bf" stroke-width="2"/><line class="beltline" x1="12" y1="51" x2="108" y2="51" stroke="#3ea6ff" stroke-width="3"/><g class="roller"><circle cx="24" cy="68" r="8" fill="#222e3a" stroke="#8fa8bf" stroke-width="2"/><line x1="24" y1="61" x2="24" y2="75" stroke="#8fa8bf" stroke-width="2"/></g><g class="roller"><circle cx="60" cy="68" r="8" fill="#222e3a" stroke="#8fa8bf" stroke-width="2"/><line x1="60" y1="61" x2="60" y2="75" stroke="#8fa8bf" stroke-width="2"/></g><g class="roller"><circle cx="96" cy="68" r="8" fill="#222e3a" stroke="#8fa8bf" stroke-width="2"/><line x1="96" y1="61" x2="96" y2="75" stroke="#8fa8bf" stroke-width="2"/></g></svg>
+        <div class="simlabel">%Q0.6 — Konveyor</div><div class="simstate" id="simQ0.6s">OFF</div>
+      </div>
+    </div>
+  </div>
+  <h3>Monitor Device</h3>
+  <div class="monitor" id="monitor"></div>
+</section>
+
+</main>
+<footer>PLC Trainer — Siemens Style · TIA Portal / SIMATIC S7-1200 (CPU 1214C) · alamat %I/%Q/%M, timer TON/TOF/TP &amp; counter CTU, scan 100 ms · bukan software resmi Siemens</footer>
+
+<script>
+/* ================= ENGINE ================= */
+const I_DEVS=['I0.0','I0.1','I0.2','I0.3','I0.4','I0.5','I0.6','I0.7'];
+const Q_DEVS=['Q0.0','Q0.1','Q0.2','Q0.3','Q0.4','Q0.5','Q0.6','Q0.7'];
+const M_DEVS=['M0.0','M0.1','M0.2','M0.3','M0.4','M0.5','M0.6','M0.7'];
+const T_DEVS=['T0','T1','T2','T3'];
+const C_DEVS=['C0','C1','C2','C3'];
+const CONTACT_DEVS=[...I_DEVS,...Q_DEVS,...M_DEVS,...T_DEVS,...C_DEVS];
+const COIL_DEVS=[...Q_DEVS,...M_DEVS];
+/* Tampilan alamat ala TIA Portal: %I0.0 / %Q0.0 / %M0.0; kontak timer/counter
+   dibaca sebagai bit .Q dari Instance DB-nya (T0.Q / C0.Q). */
+function fmtDev(dev){
+  if(!dev) return '';
+  if(dev[0]==='I'||dev[0]==='Q'||dev[0]==='M') return '%'+dev;
+  if(dev[0]==='T'||dev[0]==='C') return dev+'.Q';
+  return dev;
+}
+function fmtTime(sec){
+  if(sec<1) return 'T#'+Math.round(sec*1000)+'ms';
+  if(sec%60===0 && sec>=60) return 'T#'+(sec/60)+'m';
+  return 'T#'+(Math.round(sec*10)/10)+'s';
+}
+
+/* ================= PLC TAGS (device comments, Mode Bebas) ================= */
+/* Kode alamat tetap standar (%I0.0, %Q0.0, ...); label cuma nama tag tampilan
+   (nama di atas simbol, alamat absolut di bawah — gaya TIA Portal).
+   Disimpan di localStorage. */
+const LABEL_KEY='siemensTrainerTagsV1';
+const LABEL_DEVS=[...I_DEVS,...Q_DEVS,...M_DEVS,...T_DEVS,...C_DEVS];
+const LABEL_PH={'I0.0':'Start_PB','I0.1':'Stop_PB','I0.2':'Reset_PB','Q0.0':'Motor_Run','Q0.1':'Lamp','Q0.2':'Conveyor','M0.0':'System_Run','T0':'Timer_DB','C0':'Counter_DB'};
+let labels={};
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function cleanLabel(v){ return String(v==null?'':v).trim().slice(0,12); }
+function getLabel(dev){ return labels[dev]||''; }
+function loadLabels(){
+  try{
+    const raw=localStorage.getItem(LABEL_KEY);
+    if(raw){ const o=JSON.parse(raw); if(o&&typeof o==='object') labels=o; }
+  }catch(e){ labels={}; }
+  for(const k of Object.keys(labels)){ const v=cleanLabel(labels[k]); if(v) labels[k]=v; else delete labels[k]; }
+}
+function saveLabels(){ try{ localStorage.setItem(LABEL_KEY,JSON.stringify(labels)); }catch(e){} }
+function setLabel(dev,v){
+  const c=cleanLabel(v);
+  if(c) labels[dev]=c; else delete labels[dev];
+  saveLabels(); renderLabels();
+}
+function devLabelHTML(dev){ const l=getLabel(dev); return l?esc(l)+'<br><span class="devcode">'+fmtDev(dev)+'</span>':fmtDev(dev); }
+function monDevHTML(dev){ const l=getLabel(dev); return l?esc(l)+' <span class="moncode">'+fmtDev(dev)+'</span>':fmtDev(dev); }
+function renderLabels(){
+  inCache=''; outCache=''; monCache='';
+  renderInputs(); renderOutputs(); renderLadder(); renderMonitor(); renderSimLabels();
+}
+function syncLabelInputs(){
+  const grid=document.getElementById('labelGrid'); if(!grid) return;
+  LABEL_DEVS.forEach(d=>{
+    const inp=grid.querySelector('input[data-lab="'+d+'"]');
+    if(inp && document.activeElement!==inp && inp.value!==getLabel(d)) inp.value=getLabel(d);
+  });
+}
+function buildLabelGrid(){
+  const grid=document.getElementById('labelGrid'); if(!grid) return;
+  grid.innerHTML=LABEL_DEVS.map(d=>
+    '<label>'+fmtDev(d)+'<input data-lab="'+d+'" maxlength="12" placeholder="'+esc(LABEL_PH[d]||'')+'" value="'+esc(getLabel(d))+'" oninput="setLabel(\''+d+'\',this.value)"></label>').join('');
+}
+const SIM_KIND={'Q0.0':'Motor','Q0.1':'Motor','Q0.2':'Motor','Q0.4':'Lampu','Q0.5':'Lampu','Q0.6':'Konveyor'};
+const SIM_DEVS=['Q0.0','Q0.1','Q0.2','Q0.4','Q0.5','Q0.6'];
+function renderSimLabels(){
+  SIM_DEVS.forEach(d=>{
+    const card=document.getElementById('sim'+d); if(!card) return;
+    const lb=card.querySelector('.simlabel'); if(!lb) return;
+    const l=getLabel(d);
+    lb.innerHTML=l?esc(l)+'<span class="simcode">'+fmtDev(d)+' — '+SIM_KIND[d]+'</span>':fmtDev(d)+' — '+SIM_KIND[d];
+  });
+}
+
+function freshState(){
+  const st={bits:{},timers:{},counters:{},scan:0};
+  [...Q_DEVS,...M_DEVS].forEach(d=>st.bits[d]=false);
+  T_DEVS.forEach(d=>st.timers[d]={cur:0,preset:0,done:false,boxMode:null,boxPresetSec:5,boxTicks:0,boxPrevIn:false,boxQ:false,boxPulse:0});
+  C_DEVS.forEach(d=>st.counters[d]={cur:0,pv:0,done:false,prevCU:false});
+  return st;
+}
+function readBit(st,dev,inputs){
+  if(dev[0]==='I') return !!inputs[dev];
+  if(dev[0]==='T') return st.timers[dev].done;
+  if(dev[0]==='C') return st.counters[dev].done;
+  return !!st.bits[dev];
+}
+function branchCond(st,br,inputs){
+  let run=true;
+  for(const el of br){
+    if(isBoxKind(el.kind)) run=elSelfPow(st,el,inputs)||(run&&elOrPow(st,el,inputs));
+    else run=run&&elGroupPow(st,el,inputs);
+  }
+  return run;
+}
+/* ---- Cabang OR per-kontak ----
+   el.or = array kontak paralel yang hanya membungkus kontak ini saja
+   (mis. seal-in %Q0.0 sejajar %I0.0). Satu posisi seri = grup: kontak itu
+   sendiri OR cabang-cabangnya; network = AND dari grup-grup. Cabang OR
+   whole-network (rung.branches) tetap jalan seperti biasa. */
+function elSelfPow(st,el,inputs){
+  if(el.kind==='CTU') return !!st.counters[el.dev].done;
+  if(isBoxKind(el.kind)) return !!st.timers[el.dev].boxQ;
+  const b=readBit(st,el.dev,inputs);
+  return el.kind==='NO'?b:!b;
+}
+function elOrPow(st,el,inputs){
+  const ors=el.or||[];
+  for(const b of ors){ if(elSelfPow(st,b,inputs)) return true; }
+  return false;
+}
+function elGroupPow(st,el,inputs){ return elSelfPow(st,el,inputs)||elOrPow(st,el,inputs); }
+function rungCond(st,rung,inputs){
+  return rung.branches.some(br=>branchCond(st,br,inputs));
+}
+/* ---- Kotak timer IEC (TON/TP/TOF) di tengah network / sebagai output ----
+   Satu device T = satu timer dengan Instance DB sendiri. State internal box
+   (boxTicks/boxPrevIn/boxPulse/boxQ) hidup di st.timers[dev] supaya kontak
+   T di network lain ikut melihat Q. */
+const BOX_KINDS=['TON','TP','TOF','CTU'];
+function isBoxKind(k){ return BOX_KINDS.indexOf(k)>=0; }
+function isTimerKind(k){ return k==='TON'||k==='TP'||k==='TOF'; }
+function updateBoxTimer(st,el,inVal){
+  const t=st.timers[el.dev];
+  const pt=Math.max(1,Math.round((el.presetSec||5)*10)); // preset dalam tick @100 ms
+  t.boxMode=el.kind; t.boxPresetSec=el.presetSec||5;
+  if(el.kind==='TON'){
+    t.boxTicks=inVal?t.boxTicks+1:0;
+    t.boxQ=inVal&&t.boxTicks>=pt;
+    t.cur=Math.min(t.boxTicks,pt);
+  } else if(el.kind==='TP'){
+    if(inVal&&!t.boxPrevIn&&t.boxPulse<=0) t.boxPulse=pt;
+    t.boxQ=t.boxPulse>0;
+    if(t.boxPulse>0) t.boxPulse--;
+    t.cur=t.boxQ?pt-t.boxPulse:0;
+  } else { // TOF
+    if(inVal){ t.boxQ=true; t.boxTicks=0; }
+    else if(t.boxQ){ t.boxTicks++; if(t.boxTicks>=pt) t.boxQ=false; }
+    t.cur=inVal?0:Math.min(t.boxTicks,pt);
+  }
+  t.boxPrevIn=inVal;
+  t.preset=pt;
+  t.done=t.boxQ;
+  return t.boxQ;
+}
+/* ---- Kotak counter CTU: CU = kondisi masuk (rising edge), R = reset (prioritas),
+   PV = preset, Q = 1 saat CV >= PV. ---- */
+function updateCounterBox(st,el,cuVal,inputs){
+  const c=st.counters[el.dev];
+  const r=el.rDev?readBit(st,el.rDev,inputs):false;
+  c.pv=el.pv||5;
+  if(r){ c.cur=0; }
+  else if(cuVal&&!c.prevCU){ c.cur++; }
+  c.prevCU=cuVal;
+  c.done=c.cur>=c.pv&&c.pv>0;
+  return c.done;
+}
+function updateBox(st,el,inVal,inputs){
+  if(el.kind==='CTU') return updateCounterBox(st,el,inVal,inputs);
+  return updateBoxTimer(st,el,inVal);
+}
+function branchCondStep(st,br,inputs){
+  let run=true;
+  for(const el of br){
+    if(isBoxKind(el.kind)){ const q=updateBox(st,el,run,inputs); run=q||(run&&elOrPow(st,el,inputs)); }
+    else { const b=readBit(st,el.dev,inputs); run=run&&((el.kind==='NO'?b:!b)||elOrPow(st,el,inputs)); }
+  }
+  return run;
+}
+function rungCondStep(st,rung,inputs){
+  // tanpa short-circuit: semua cabang dievaluasi tiap scan supaya box di
+  // cabang OR paralel ikut ke-update walau cabang lain sudah TRUE
+  let any=false;
+  for(const br of rung.branches){ if(branchCondStep(st,br,inputs)) any=true; }
+  return any;
+}
+function rungOuts(rung){ return rung.outs||(rung.out?[rung.out]:[]); }
+function step(st,prog,inputs){
+  st.scan=(st.scan||0)+1;
+  const conds=prog.map(r=>rungCondStep(st,r,inputs));
+  prog.forEach((r,i)=>{
+    const cond=conds[i];
+    rungOuts(r).forEach(out=>{
+    if(out.kind==='OUT'){ st.bits[out.dev]=cond; }
+    else if(out.kind==='SET'){ if(cond) st.bits[out.dev]=true; }
+    else if(out.kind==='RST'){ if(cond) st.bits[out.dev]=false; }
+    else if(isBoxKind(out.kind)){ updateBox(st,out,cond,inputs); }
+    });
+  });
+}
+
+/* ================= TIA-STYLE LADDER RENDERER ================= */
+function gxContactSVG(kind,hot){
+  const c='#111';
+  const slash=kind==='NC'?'<line x1="16" y1="26" x2="44" y2="4" stroke="'+c+'" stroke-width="2"/>':'';
+  return '<svg width="60" height="30" viewBox="0 0 60 30">'
+    +'<rect class="wbg" x="0" y="0" width="60" height="30" fill="#fff"/>'
+    +'<line x1="0" y1="15" x2="18" y2="15" stroke="'+c+'" stroke-width="2"/>'
+    +'<line x1="42" y1="15" x2="60" y2="15" stroke="'+c+'" stroke-width="2"/>'
+    +'<line x1="20" y1="4" x2="20" y2="26" stroke="'+c+'" stroke-width="3"/>'
+    +'<line x1="40" y1="4" x2="40" y2="26" stroke="'+c+'" stroke-width="3"/>'+slash+'</svg>';
+}
+function gxCoilSVG(out,hot){
+  const c='#111';
+  if(out.kind==='OUT') return '<svg width="60" height="30" viewBox="0 0 60 30"><rect class="wbg" x="0" y="0" width="60" height="30" fill="#fff"/><line x1="0" y1="15" x2="14" y2="15" stroke="'+c+'" stroke-width="2"/><line x1="46" y1="15" x2="60" y2="15" stroke="'+c+'" stroke-width="2"/><circle cx="30" cy="15" r="11" fill="none" stroke="'+c+'" stroke-width="2.5"/></svg>';
+  const label={SET:'SET',RST:'RST'}[out.kind]||out.kind;
+  return '<svg width="64" height="30" viewBox="0 0 64 30"><rect class="wbg" x="0" y="0" width="64" height="30" fill="#fff"/><line x1="0" y1="15" x2="8" y2="15" stroke="'+c+'" stroke-width="2"/><line x1="56" y1="15" x2="64" y2="15" stroke="'+c+'" stroke-width="2"/><rect x="8" y="3" width="48" height="24" fill="none" stroke="'+c+'" stroke-width="2"/><text x="32" y="15" fill="'+c+'" font-size="10" font-weight="bold" text-anchor="middle">'+label+'</text></svg>';
+}
+/* Kotak timer/counter IEC: pin IN (kiri) / Q (kanan), nama jenis + preset di tengah. */
+function gxBoxSVG(el){
+  const c='#111';
+  const pt=isTimerKind(el.kind)?fmtTime(el.presetSec||5):'PV '+(el.pv||5);
+  return '<svg width="96" height="30" viewBox="0 0 96 30">'
+    +'<rect class="wbg" x="0" y="0" width="96" height="30" fill="#fff"/>'
+    +'<line x1="0" y1="15" x2="10" y2="15" stroke="'+c+'" stroke-width="2"/>'
+    +'<line x1="86" y1="15" x2="96" y2="15" stroke="'+c+'" stroke-width="2"/>'
+    +'<rect x="10" y="3" width="76" height="24" fill="none" stroke="'+c+'" stroke-width="2"/>'
+    +'<text x="14" y="11" fill="'+c+'" font-size="8" text-anchor="middle">IN</text>'
+    +'<text x="82" y="11" fill="'+c+'" font-size="8" text-anchor="middle">Q</text>'
+    +'<text x="48" y="14" fill="'+c+'" font-size="11" font-weight="bold" text-anchor="middle">'+el.kind+'</text>'
+    +'<text x="48" y="25" fill="'+c+'" font-size="9" text-anchor="middle">'+pt+'</text></svg>';
+}
+function elSVG(el){ return isBoxKind(el.kind)?gxBoxSVG(el):gxContactSVG(el.kind,false); }
+function boxLabelHTML(el){
+  const db=el.db||(isTimerKind(el.kind)?'Timer_DB':'Counter_DB');
+  return '&quot;'+esc(db)+'&quot;<br><span class="devcode">'+el.dev+'</span>';
+}
+function exDevHTML(dev,names){ const n=names&&names[dev]; return n?esc(n)+'<br><span class="devcode">'+fmtDev(dev)+'</span>':fmtDev(dev); }
+function outDevHTML(out,names){
+  if(isBoxKind(out.kind)) return boxLabelHTML(out);
+  return exDevHTML(out.dev,names);
+}
+let gxRefs=[];
+function nwHeadHTML(n,title,comment){
+  return '<div class="nw-head"><b>Network '+n+'</b>'+(title?' · <b>'+esc(title)+'</b>':'')+(comment?' <span class="nw-comment">'+esc(comment)+'</span>':'')+'</div>';
+}
+function buildGX(prog,elId,names){
+  let html='';
+  prog.forEach((rung,ri)=>{
+    html+=nwHeadHTML(ri+1,rung.title,rung.comment);
+    html+='<div class="gx-rung"><div class="gx-step">'+(ri+1)+'</div><div class="gx-rail"></div><div class="gx-branches">';
+    rung.branches.forEach((br,bi)=>{
+      html+='<div class="gx-branch"><div class="gx-wire" data-gx="w:'+ri+':'+bi+':-1"></div>';
+      br.forEach((el,ei)=>{
+        const isBox=isBoxKind(el.kind);
+        html+='<div class="gx-el'+(isBox?' boxel':'')+'" data-gx="e:'+ri+':'+bi+':'+ei+'"><div class="elwire" data-gx="v:'+ri+':'+bi+':'+ei+'"></div><div class="dev">'+(isBox?boxLabelHTML(el):exDevHTML(el.dev,names))+'</div>'+elSVG(el)+(isBox?'<div class="tcval">'+(isTimerKind(el.kind)?'PT '+fmtTime(el.presetSec||5):'PV '+(el.pv||5))+'</div>':'')+'</div><div class="gx-wire" data-gx="w:'+ri+':'+bi+':'+ei+'"></div>';
+      });
+      html+='</div>';
+    });
+    const outs=rungOuts(rung);
+    html+='</div><div class="gx-out"><div class="gx-wire" data-gx="o:'+ri+'" style="min-width:22px"></div><div class="outstack">';
+    outs.forEach((o,oi)=>{
+      const isBox=isBoxKind(o.kind);
+      html+='<div class="gx-el'+(isBox?' boxel':'')+'" data-gx="c:'+ri+':'+oi+'"><div class="elwire" data-gx="v:'+ri+':c:'+oi+'"></div><div class="dev">'+outDevHTML(o,names)+'</div>'+(isBox?gxBoxSVG(o):gxCoilSVG(o,false))+(isBox?'<div class="tcval">'+(isTimerKind(o.kind)?'PT '+fmtTime(o.presetSec||5):'PV '+(o.pv||5))+'</div>':'')+'</div>';
+    });
+    html+='</div></div><div class="gx-rail"></div></div>';
+  });
+  html+='<div class="gx-end">—[ END ]—</div>';
+  const box=document.getElementById(elId);
+  box.innerHTML=html;
+  gxRefs=[...box.querySelectorAll('[data-gx]')].map(n=>({n,parts:n.dataset.gx.split(':'),h:null}));
+  layoutWireBus(box);
+}
+function flowClass(hot){
+  // TIA Portal monitoring: hijau = bertegangan (TRUE), biru = tidak (FALSE).
+  // Saat tidak RUN, kabel hitam (tanpa class).
+  if(!exRunning && !running) return '';
+  return hot?'hot':'cold';
+}
+function updateGX(prog,st,inputs){
+  for(const r of gxRefs){
+    const t=r.parts[0], ri=+r.parts[1], bi=+r.parts[2], ei=+r.parts[3];
+    let hot;
+    if(t==='e') hot=elSelfPow(st,prog[ri].branches[bi][ei],inputs);
+    else if(t==='v') hot= r.parts[2]==='c' ? rungCond(st,prog[ri],inputs) : elPow(st,prog[ri].branches[bi][ei],inputs);
+    else if(t==='w') hot= ei<0 ? prog[ri].branches[bi].every(el=>elPow(st,el,inputs)) : elPow(st,prog[ri].branches[bi][ei],inputs);
+    else hot=rungCond(st,prog[ri],inputs);
+    const cls=flowClass(hot);
+    const cur=r.n.classList.contains('hot')?'hot':(r.n.classList.contains('cold')?'cold':'');
+    if(cur!==cls){ r.n.classList.remove('hot','cold'); if(cls) r.n.classList.add(cls); }
+  }
+}
+function renderGX(prog,st,inputs,elId){ buildGX(prog,elId); updateGX(prog,st,inputs); }
+function elPow(st,el,inputs){ return elGroupPow(st,el,inputs); }
+
+/* ================= CONTOH & MESIN ================= */
+const EXAMPLES={
+  konveyor:{
+    name:'🏭 Konveyor + Counter',
+    title:'Konveyor Penghitung Produk',
+    desc:'Tekan <b>%I0.0 (Start_PB)</b> → konveyor <b>%Q0.0</b> jalan, kotak bergerak. Sensor <b>%I0.2</b> menghitung tiap kotak yang lewat (counter <code>CTU</code> PV=5, Instance DB <code>"Batch_Counter_DB"</code>). Setelah 5 kotak, konveyor berhenti sendiri dan lampu <b>%Q0.1</b> nyala. <b>%I0.1</b> = STOP darurat, <b>%I0.3</b> = reset hitungan (pin R).',
+    how:'<b>Cara kerja — ceritanya gini:</b><br>1) Tekan <b>Start_PB (%I0.0)</b> sebentar → motor <b>%Q0.0</b> jalan dan <b>mengunci sendiri</b> (seal-in), jadi tetap jalan walau tombol dilepas.<br>2) Tiap kotak lewat, sensor <b>%I0.2</b> ngasih pulsa → counter <b>CTU</b> nambah 1 (CV).<br>3) Hitungan sampai <b>5</b> → kontak <code>"Batch_Counter_DB".Q</code> memutus motor, konveyor berhenti sendiri, lampu selesai <b>%Q0.1</b> nyala.<br>4) Mau ulang? Tekan <b>Reset_PB (%I0.3)</b> buat nol-kan hitungan (pin R). <b>Stop_PB (%I0.1)</b> = berhenti darurat kapan aja.',
+    sensors:['I0.2'],
+    sensorLabels:{'I0.2':'sensor kotak'},
+    inputLabels:{'I0.0':'Start_PB','I0.1':'Stop_PB','I0.3':'Reset_PB'},
+    names:{'I0.0':'Start_PB','I0.1':'Stop_PB','I0.2':'Sensor','I0.3':'Reset_PB','Q0.0':'Conveyor','Q0.1':'Lamp',C0:'Counter'},
+    program:[
+      {title:'Konveyor Start-Stop',comment:'Seal-in: START mengunci konveyor, diputus NC Counter.Q',branches:[[{kind:'NO',dev:'I0.0'},{kind:'NC',dev:'I0.1'},{kind:'NC',dev:'C0'}],[{kind:'NO',dev:'Q0.0'},{kind:'NC',dev:'I0.1'},{kind:'NC',dev:'C0'}]], outs:[{kind:'OUT',dev:'Q0.0'}]},
+      {title:'Hitung Produk',comment:'Sensor → CTU, PV=5, reset pin R = Reset_PB',branches:[[{kind:'NO',dev:'I0.2'}]], outs:[{kind:'CTU',dev:'C0',db:'Batch_Counter_DB',pv:5,rDev:'I0.3'}]},
+      {title:'Lampu Selesai',comment:'Counter.Q nyala setelah 5 kotak',branches:[[{kind:'NO',dev:'C0'}]], outs:[{kind:'OUT',dev:'Q0.1'}]}
+    ],
+    guide:[
+      {t:'Tekan tombol Start_PB (%I0.0). Konveyor %Q0.0 mulai jalan dan kotak-kotak mulai bergerak.', set:{'I0.0':true}, scans:1},
+      {t:'Lepaskan Start_PB (%I0.0 OFF). Konveyor tetap jalan — ini namanya seal-in: kontak %Q0.0 mengunci dirinya sendiri.', set:{'I0.0':false}, scans:10},
+      {t:'Amati sensor %I0.2: tiap kotak yang lewat dihitung counter CTU. Kita jalankan sampai beberapa kotak terhitung.', set:{}, scans:80},
+      {t:'Tunggu sampai 5 kotak terhitung. Konveyor berhenti sendiri (kontak NC Counter.Q memutus) dan lampu %Q0.1 nyala.', set:{}, scans:120},
+      {t:'Tekan Reset_PB (%I0.3) untuk mengosongkan counter. Lampu %Q0.1 mati, siap mulai lagi.', set:{'I0.3':true}, scans:1},
+      {t:'Lepaskan Reset_PB. Selesai! Coba sendiri pakai tombol RUN dan tombol %I0.0/%I0.1/%I0.3.', set:{'I0.3':false}, scans:1}
+    ],
+    devices:[['%I0.0','Tombol Start_PB — ditekan sebentar, konveyor mulai jalan dan mengunci sendiri (seal-in).'],['%I0.1','Tombol Stop_PB darurat — kontak NC, sekali tekan konveyor langsung berhenti.'],['%I0.2','Sensor kotak (otomatis dari mesin) — tiap kotak lewat, sensor ini ON sebentar dan counter bertambah.'],['%I0.3','Tombol Reset_PB — masuk pin R kotak CTU, mengosongkan hitungan counter ke 0.'],['%Q0.0','Motor konveyor — ON = belt jalan, kotak bergerak.'],['%Q0.1','Lampu selesai — nyala setelah 5 kotak terhitung.'],['"Batch_Counter_DB"','Instance DB kotak CTU — menghitung pulsa sensor %I0.2 sampai PV=5, lalu kontak .Q-nya memutus motor.']],
+    machine:{type:'conveyor'}
+  },
+  motor:{
+    name:'⚙️ Motor Start-Stop',
+    title:'Motor Start–Stop (Seal-In)',
+    desc:'Tekan <b>%I0.0 (Start_PB)</b> sebentar → motor <b>%Q0.0</b> berputar dan tetap berputar walau tombol dilepas. Tekan <b>%I0.1 (Stop_PB)</b> → motor berhenti. Ini rangkaian paling dasar di semua panel industri.',
+    how:'<b>Cara kerja — ceritanya gini:</b><br>Tekan <b>Start_PB (%I0.0)</b> sebentar → motor <b>%Q0.0</b> nyala. Kuncinya: kontak <b>%Q0.0</b> sendiri yang bikin dia tetap nyala walau tombol dilepas — kayak tombol yang dilakban biar kepencet terus (ini namanya <b>seal-in</b>).<br>Tekan <b>Stop_PB (%I0.1)</b> → lakbannya lepas, motor mati. Ini pola start-stop paling dasar di semua mesin.',
+    sensors:[],
+    inputLabels:{'I0.0':'Start_PB','I0.1':'Stop_PB'},
+    names:{'I0.0':'Start_PB','I0.1':'Stop_PB','Q0.0':'Motor_Run'},
+    program:[
+      {title:'Motor Start-Stop',comment:'Seal-in klasik: (START OR Motor_Run) AND NOT STOP',branches:[[{kind:'NO',dev:'I0.0'},{kind:'NC',dev:'I0.1'}],[{kind:'NO',dev:'Q0.0'},{kind:'NC',dev:'I0.1'}]], outs:[{kind:'OUT',dev:'Q0.0'}]}
+    ],
+    guide:[
+      {t:'Tekan Start_PB (%I0.0) sebentar. Motor %Q0.0 langsung berputar.', set:{'I0.0':true}, scans:1},
+      {t:'Lepaskan Start_PB. Motor tetap berputar karena kontak %Q0.0 mengunci rangkaian (seal-in).', set:{'I0.0':false}, scans:15},
+      {t:'Tekan Stop_PB (%I0.1). Kontak NC %I0.1 memutus kunci, motor berhenti.', set:{'I0.1':true}, scans:1},
+      {t:'Lepaskan Stop_PB. Motor tetap diam — harus tekan Start_PB lagi untuk jalan. Selesai!', set:{'I0.1':false}, scans:5}
+    ],
+    devices:[['%I0.0','Tombol Start_PB — ditekan sebentar saja.'],['%I0.1','Tombol Stop_PB — kontak NC, memutus kunci motor.'],['%Q0.0','Motor (kontaktor) — tetap ON walau %I0.0 dilepas, karena kontak %Q0.0 sendiri yang mengunci (seal-in).']],
+    machine:{type:'motor'}
+  },
+  lalin:{
+    name:'🚦 Lampu Lalu Lintas',
+    title:'Lampu Lalu Lintas (Timer Berantai)',
+    desc:'Tekan <b>%I0.0</b> → lampu berputar terus: <b>hijau %Q0.0</b> 5 detik → <b>kuning %Q0.1</b> 2 detik → <b>merah %Q0.2</b> 5 detik → ulang. <b>%I0.1</b> menghentikan. Tiga kotak <code>TON</code> (<code>T#5s</code>, <code>T#2s</code>, <code>T#5s</code>) dirantai berurutan.',
+    how:'<b>Cara kerja — bayangin estafet 3 fase:</b><br>🟢 <b>HIJAU 5 detik</b> → 🟡 <b>KUNING 2 detik</b> → 🔴 <b>MERAH 5 detik</b> → balik lagi ke hijau.<br>Timer-nya 3 kotak TON, satu per fase: <b>Green_Timer_DB</b> ngitung fase hijau, <b>Yellow_Timer_DB</b> fase kuning, <b>Red_Timer_DB</b> fase merah. Hijau selesai → dia membangunkan timer kuning. Kuning selesai → membangunkan timer merah. Merah selesai → kontak NC-nya memutus timer hijau, hijau reset, lampu hijau nyala lagi.<br>Lampu nyala <b>selama timernya belum selesai</b> — makanya kontaknya NC (kontak NC = nyambung, tapi mutus kalau device-nya ON).<br><b>Timeline:</b> detik 0–5 hijau, 5–7 kuning, 7–12 merah, ulang.',
+    sensors:[],
+    inputLabels:{'I0.0':'Start_PB','I0.1':'Stop_PB'},
+    names:{'I0.0':'Start_PB','I0.1':'Stop_PB','M0.0':'System_Run',T0:'Green_Timer',T1:'Yellow_Timer',T2:'Red_Timer','Q0.0':'Green_Lamp','Q0.1':'Yellow_Lamp','Q0.2':'Red_Lamp'},
+    program:[
+      {title:'Sistem Jalan',comment:'Seal-in System_Run',branches:[[{kind:'NO',dev:'I0.0'},{kind:'NC',dev:'I0.1'}],[{kind:'NO',dev:'M0.0'},{kind:'NC',dev:'I0.1'}]], outs:[{kind:'OUT',dev:'M0.0'}]},
+      {title:'Timer Hijau',comment:'TON T#5s, direset saat timer merah selesai',branches:[[{kind:'NO',dev:'M0.0'},{kind:'NC',dev:'T2'}]], outs:[{kind:'TON',dev:'T0',db:'Green_Timer_DB',presetSec:5}]},
+      {title:'Timer Kuning',comment:'TON T#2s, mulai saat timer hijau selesai',branches:[[{kind:'NO',dev:'T0'}]], outs:[{kind:'TON',dev:'T1',db:'Yellow_Timer_DB',presetSec:2}]},
+      {title:'Timer Merah',comment:'TON T#5s, mulai saat timer kuning selesai',branches:[[{kind:'NO',dev:'T1'}]], outs:[{kind:'TON',dev:'T2',db:'Red_Timer_DB',presetSec:5}]},
+      {title:'Lampu Hijau',comment:'Nyala selama timer hijau belum selesai',branches:[[{kind:'NO',dev:'M0.0'},{kind:'NC',dev:'T0'}]], outs:[{kind:'OUT',dev:'Q0.0'}]},
+      {title:'Lampu Kuning',comment:'Nyala di antara timer hijau dan kuning selesai',branches:[[{kind:'NO',dev:'T0'},{kind:'NC',dev:'T1'}]], outs:[{kind:'OUT',dev:'Q0.1'}]},
+      {title:'Lampu Merah',comment:'Nyala setelah timer kuning selesai',branches:[[{kind:'NO',dev:'T1'}]], outs:[{kind:'OUT',dev:'Q0.2'}]}
+    ],
+    guide:[
+      {t:'Tekan Start_PB (%I0.0). Relay %M0.0 mengunci dan lampu HIJAU (%Q0.0) nyala. Timer TON hijau mulai menghitung 5 detik.', set:{'I0.0':true}, scans:1},
+      {t:'Lepaskan Start_PB — sistem tetap jalan. Kita tunggu fase hijau selesai (T#5s).', set:{'I0.0':false}, scans:55},
+      {t:'Sekarang lampu KUNING (%Q0.1) nyala selama 2 detik (T#2s). Tunggu sampai selesai…', set:{}, scans:25},
+      {t:'Lampu MERAH (%Q0.2) nyala 5 detik (T#5s). Setelah itu siklus berputar lagi ke hijau.', set:{}, scans:55},
+      {t:'Tekan Stop_PB (%I0.1) untuk mematikan sistem. Semua lampu padam.', set:{'I0.1':true}, scans:1},
+      {t:'Lepaskan Stop_PB. Selesai! Coba jalankan lagi pakai tombol RUN.', set:{'I0.1':false}, scans:1}
+    ],
+    devices:[['%I0.0','Tombol Start_PB — menyalakan sistem lampu.'],['%I0.1','Tombol Stop_PB — mematikan sistem.'],['%M0.0','Relay "System_Run" — mengunci ON selama lampu beroperasi.'],['"Green_Timer_DB"','Kotak TON T#5s — fase lampu hijau.'],['"Yellow_Timer_DB"','Kotak TON T#2s — fase lampu kuning.'],['"Red_Timer_DB"','Kotak TON T#5s — fase lampu merah, lalu me-reset timer hijau supaya siklus berputar.'],['%Q0.0','Lampu HIJAU.'],['%Q0.1','Lampu KUNING.'],['%Q0.2','Lampu MERAH.']],
+    machine:{type:'traffic'}
+  },
+  tangki:{
+    name:'🛢️ Tangki Air Otomatis',
+    title:'Pengisian Tangki Otomatis (Level Sensor)',
+    desc:'Tekan <b>%I0.0</b> → pompa <b>%Q0.0</b> mengisi tangki. Saat air mencapai sensor level atas <b>%I0.1</b> (otomatis), pompa berhenti dan lampu <b>%Q0.2</b> nyala. Tahan <b>%I0.3</b> untuk membuka katup buang <b>%Q0.1</b> (air turun). Sensor level bawah <b>%I0.2</b> aktif saat tangki hampir kosong.',
+    how:'<b>Cara kerja — ceritanya gini:</b><br>Tekan <b>Fill_PB (%I0.0)</b> → pompa <b>%Q0.0</b> ngisi tangki, relay <b>%M0.0</b> mengunci biar pompa jalan terus.<br>Air naik sampai sensor atas <b>%I0.1</b> → %M0.0 putus, pompa <b>berhenti sendiri</b>, lampu penuh <b>%Q0.2</b> nyala.<br>Mau kuras? Tahan <b>Drain_PB (%I0.3)</b> → katup <b>%Q0.1</b> kebuka, air turun. Sensor bawah <b>%I0.2</b> = penanda tangki hampir kosong.',
+    sensors:['I0.1','I0.2'],
+    sensorLabels:{'I0.1':'level atas','I0.2':'level bawah'},
+    inputLabels:{'I0.0':'Fill_PB','I0.3':'Drain_PB'},
+    names:{'I0.0':'Fill_PB','I0.1':'High_Level','I0.2':'Low_Level','I0.3':'Drain_PB','M0.0':'Fill_Mode','Q0.0':'Pump_Run','Q0.1':'Drain_Valve','Q0.2':'Full_Lamp'},
+    program:[
+      {title:'Mode Isi',comment:'Seal-in Fill_Mode sampai sensor atas memutus',branches:[[{kind:'NO',dev:'I0.0'},{kind:'NC',dev:'I0.1'}],[{kind:'NO',dev:'M0.0'},{kind:'NC',dev:'I0.1'}]], outs:[{kind:'OUT',dev:'M0.0'}]},
+      {title:'Pompa',comment:'Pompa jalan selama Mode Isi',branches:[[{kind:'NO',dev:'M0.0'}]], outs:[{kind:'OUT',dev:'Q0.0'}]},
+      {title:'Lampu Penuh',comment:'Nyala saat sensor atas aktif',branches:[[{kind:'NO',dev:'I0.1'}]], outs:[{kind:'OUT',dev:'Q0.2'}]},
+      {title:'Katup Buang',comment:'Terbuka selama Drain_PB ditahan',branches:[[{kind:'NO',dev:'I0.3'}]], outs:[{kind:'OUT',dev:'Q0.1'}]}
+    ],
+    guide:[
+      {t:'Tekan Fill_PB (%I0.0). Relay %M0.0 mengunci, pompa %Q0.0 menyala, air mulai naik.', set:{'I0.0':true}, scans:1},
+      {t:'Lepaskan %I0.0. Pompa tetap jalan (seal-in %M0.0) dan level air terus naik.', set:{'I0.0':false}, scans:20},
+      {t:'Tunggu sampai air mencapai sensor level atas %I0.1 (88%). Pompa berhenti sendiri dan lampu %Q0.2 nyala.', set:{}, scans:40},
+      {t:'Sekarang tekan Drain_PB (%I0.3) untuk membuka katup %Q0.1. Air mulai turun.', set:{'I0.3':true}, scans:15},
+      {t:'Lepaskan Drain_PB. Katup menutup, air berhenti turun. Selesai!', set:{'I0.3':false}, scans:1}
+    ],
+    devices:[['%I0.0','Tombol Fill_PB — mulai mengisi tangki.'],['%I0.1','Sensor level ATAS (otomatis) — air penuh, pompa berhenti sendiri.'],['%I0.2','Sensor level BAWAH (otomatis) — aktif saat tangki hampir kosong.'],['%I0.3','Tombol Drain_PB — ditahan untuk membuka katup buang.'],['%M0.0','Relay "Fill_Mode" — mengunci sampai sensor atas memutusnya.'],['%Q0.0','Pompa pengisi.'],['%Q0.1','Katup buang — terbuka selama %I0.3 ditahan.'],['%Q0.2','Lampu "penuh" — nyala saat air mencapai sensor atas.']],
+    machine:{type:'tank'}
+  },
+  stardelta:{
+    name:'⭐ Star-Delta Starter',
+    title:'Star-Delta Starter (Motor 3 Fasa)',
+    desc:'Tekan <b>%I0.0 (Start_PB)</b> → motor start pelan dengan sambungan <b>STAR</b> (%Q0.0 KM1 utama + %Q0.1 KM3 star). Setelah 5 detik (kotak <code>TON T#5s</code>), sambungan pindah ke <b>DELTA</b> (%Q0.2 KM2) dan motor full speed. <b>%I0.1</b> = STOP. Ini rangkaian <b>wajib</b> di tes praktik motor 3 fasa, dipakai di pompa &amp; kompresor besar.',
+    how:'<b>Cara kerja — kenapa 2 tahap?</b> Motor besar gak boleh langsung full speed, arus start-nya kegedean (bisa bikin listrik anjlok).<br>1) Tekan <b>Start_PB</b> → <b>KM1 (%Q0.0)</b> + <b>KM3 STAR (%Q0.1)</b> nyala → motor start <b>pelan</b>, arus kecil.<br>2) Kotak <b>TON</b> ngitung <b>5 detik</b>.<br>3) Habis itu KM3 mati, <b>KM2 DELTA (%Q0.2)</b> nyala → motor <b>full speed</b>. KM1 tetap nyala terus dari awal sampai STOP.',
+    sensors:[],
+    inputLabels:{'I0.0':'Start_PB','I0.1':'Stop_PB'},
+    names:{'I0.0':'Start_PB','I0.1':'Stop_PB','M0.0':'System_Run',T0:'StarDelta_Timer','Q0.0':'Main','Q0.1':'Star','Q0.2':'Delta'},
+    program:[
+      {title:'Sistem Jalan',comment:'Seal-in System_Run',branches:[[{kind:'NO',dev:'I0.0'},{kind:'NC',dev:'I0.1'}],[{kind:'NO',dev:'M0.0'},{kind:'NC',dev:'I0.1'}]], outs:[{kind:'OUT',dev:'M0.0'}]},
+      {title:'Timer Star-Delta',comment:'TON T#5s, mulai saat System_Run',branches:[[{kind:'NO',dev:'M0.0'}]], outs:[{kind:'TON',dev:'T0',db:'StarDelta_Timer_DB',presetSec:5}]},
+      {title:'Kontaktor Utama',comment:'KM1 ON terus selama motor jalan',branches:[[{kind:'NO',dev:'M0.0'}]], outs:[{kind:'OUT',dev:'Q0.0'}]},
+      {title:'Kontaktor Star',comment:'KM3 STAR ON selama timer belum selesai',branches:[[{kind:'NO',dev:'M0.0'},{kind:'NC',dev:'T0'}]], outs:[{kind:'OUT',dev:'Q0.1'}]},
+      {title:'Kontaktor Delta',comment:'KM2 DELTA ON setelah timer selesai',branches:[[{kind:'NO',dev:'M0.0'},{kind:'NO',dev:'T0'}]], outs:[{kind:'OUT',dev:'Q0.2'}]}
+    ],
+    guide:[
+      {t:'Tekan Start_PB (%I0.0). Kontaktor utama KM1 (%Q0.0) dan KM3 STAR (%Q0.1) masuk — motor start pelan dengan sambungan bintang.', set:{'I0.0':true}, scans:1},
+      {t:'Lepaskan Start_PB. Sistem tetap jalan (seal-in %M0.0), kotak TON menghitung masa star 5 detik.', set:{'I0.0':false}, scans:20},
+      {t:'Tunggu sampai TON selesai (5 detik). KM3 STAR lepas, KM2 DELTA (%Q0.2) masuk — motor sekarang full speed!', set:{}, scans:40},
+      {t:'Tekan Stop_PB (%I0.1). Semua kontaktor lepas, motor berhenti.', set:{'I0.1':true}, scans:1},
+      {t:'Lepaskan Stop_PB. Selesai! Ini rangkaian wajib di tes praktik motor 3 fasa.', set:{'I0.1':false}, scans:1}
+    ],
+    devices:[['%I0.0','Tombol Start_PB.'],['%I0.1','Tombol Stop_PB.'],['%M0.0','Relay "System_Run" (seal-in).'],['"StarDelta_Timer_DB"','Kotak TON T#5s — menentukan kapan pindah dari STAR ke DELTA.'],['%Q0.0','KM1 — kontaktor utama, ON terus selama motor jalan.'],['%Q0.1','KM3 — kontaktor STAR, ON di 5 detik pertama (start pelan, arus kecil).'],['%Q0.2','KM2 — kontaktor DELTA, ON setelah 5 detik (full speed).']],
+    machine:{type:'stardelta'}
+  },
+  fwdrev:{
+    name:'↔️ Motor Forward-Reverse',
+    title:'Motor Forward–Reverse (Dua Arah + Interlock)',
+    desc:'<b>%I0.0 (Fwd_PB)</b> memutar motor searah jarum jam (%Q0.0), <b>%I0.2 (Rev_PB)</b> memutar berlawanan (%Q0.1). Keduanya <b>tidak bisa nyala bersamaan</b> (interlock) — harus STOP (<b>%I0.1</b>) dulu sebelum ganti arah. Rangkaian klasik untuk conveyor dua arah, crane, dan pintu otomatis.',
+    how:'<b>Cara kerja — ceritanya gini:</b><br>Tekan <b>Fwd_PB (%I0.0)</b> → kontaktor <b>%Q0.0</b> nyala, motor muter searah jarum jam. Tekan <b>Rev_PB (%I0.2)</b> → <b>%Q0.1</b> nyala, motor muter kebalikannya.<br>Kuncinya <b>interlock</b>: kontak NC %Q0.0 dan %Q0.1 saling mengunci, jadi dua kontaktor <b>gak akan pernah nyala barengan</b> — kalau barengan, korslet antar fasa!<br>Mau ganti arah? <b>Stop_PB (%I0.1)</b> dulu, baru tekan arah sebaliknya.',
+    sensors:[],
+    inputLabels:{'I0.0':'Fwd_PB','I0.1':'Stop_PB','I0.2':'Rev_PB'},
+    names:{'I0.0':'Fwd_PB','I0.1':'Stop_PB','I0.2':'Rev_PB','Q0.0':'Motor_Fwd','Q0.1':'Motor_Rev'},
+    program:[
+      {title:'Motor Maju',comment:'Seal-in + interlock NC Motor_Rev',branches:[[{kind:'NO',dev:'I0.0'},{kind:'NC',dev:'I0.1'},{kind:'NC',dev:'Q0.1'}],[{kind:'NO',dev:'Q0.0'},{kind:'NC',dev:'I0.1'},{kind:'NC',dev:'Q0.1'}]], outs:[{kind:'OUT',dev:'Q0.0'}]},
+      {title:'Motor Mundur',comment:'Seal-in + interlock NC Motor_Fwd',branches:[[{kind:'NO',dev:'I0.2'},{kind:'NC',dev:'I0.1'},{kind:'NC',dev:'Q0.0'}],[{kind:'NO',dev:'Q0.1'},{kind:'NC',dev:'I0.1'},{kind:'NC',dev:'Q0.0'}]], outs:[{kind:'OUT',dev:'Q0.1'}]}
+    ],
+    guide:[
+      {t:'Tekan Fwd_PB (%I0.0). Kontaktor %Q0.0 masuk, motor berputar searah jarum jam (CW).', set:{'I0.0':true}, scans:1},
+      {t:'Lepaskan Fwd_PB. Motor tetap berputar (seal-in %Q0.0).', set:{'I0.0':false}, scans:15},
+      {t:'Coba tekan Rev_PB (%I0.2) saat motor masih maju — tidak akan bisa! Kontak NC %Q0.0 menguncinya (interlock).', set:{'I0.2':true}, scans:5},
+      {t:'Tekan Stop_PB (%I0.1) dulu untuk menghentikan motor, dan lepaskan Rev_PB.', set:{'I0.1':true,'I0.2':false}, scans:1},
+      {t:'Lepaskan Stop_PB, lalu tekan Rev_PB (%I0.2). Sekarang %Q0.1 masuk dan motor berputar berlawanan (CCW).', set:{'I0.1':false,'I0.2':true}, scans:1},
+      {t:'Lepaskan Rev_PB — motor tetap mundur. Tekan Stop_PB (%I0.1) untuk berhenti. Selesai!', set:{'I0.2':false,'I0.1':true}, scans:1}
+    ],
+    devices:[['%I0.0','Tombol Fwd_PB (forward).'],['%I0.1','Tombol Stop_PB — berhenti dulu sebelum ganti arah.'],['%I0.2','Tombol Rev_PB (reverse).'],['%Q0.0','Kontaktor MAJU — motor berputar searah jarum jam (CW).'],['%Q0.1','Kontaktor MUNDUR — motor berputar berlawanan (CCW). Kontak NC %Q0.0/%Q0.1 saling mengunci (interlock) supaya tidak ON bersamaan.']],
+    machine:{type:'fwdrev'}
+  },
+  duamotor:{
+    name:'⚙️⚙️ Dua Motor Berurutan',
+    title:'Dua Motor Start Berurutan (Sequential Start)',
+    desc:'Tekan <b>%I0.0 (Start_PB)</b> → Motor 1 (<b>%Q0.0</b>) jalan duluan. Setelah 3 detik (kotak <code>TON T#3s</code>), Motor 2 (<b>%Q0.1</b>) menyusul. <b>%I0.1</b> menghentikan keduanya. Pola start berurutan ini klasik di industri supaya arus start tidak melonjak bersamaan.',
+    how:'<b>Cara kerja — ceritanya gini:</b><br>Tekan <b>Start_PB</b> → motor 1 <b>(%Q0.0)</b> langsung jalan. Kotak <b>TON</b> ngitung <b>3 detik</b>, baru motor 2 <b>(%Q0.1)</b> ikut jalan.<br>Kenapa dijeda? Biar arus start gak numpuk barengan. Di pabrik, mesin-mesin besar memang dinyalakan <b>bergantian</b> kayak gini.',
+    sensors:[],
+    inputLabels:{'I0.0':'Start_PB','I0.1':'Stop_PB'},
+    names:{'I0.0':'Start_PB','I0.1':'Stop_PB','M0.0':'System_Run',T0:'Delay_Timer','Q0.0':'Motor1_Run','Q0.1':'Motor2_Run'},
+    program:[
+      {title:'Sistem Jalan',comment:'Seal-in System_Run',branches:[[{kind:'NO',dev:'I0.0'},{kind:'NC',dev:'I0.1'}],[{kind:'NO',dev:'M0.0'},{kind:'NC',dev:'I0.1'}]], outs:[{kind:'OUT',dev:'M0.0'}]},
+      {title:'Motor 1',comment:'Jalan duluan, langsung saat START',branches:[[{kind:'NO',dev:'M0.0'}]], outs:[{kind:'OUT',dev:'Q0.0'}]},
+      {title:'Timer Delay',comment:'TON T#3s, jeda sebelum Motor 2',branches:[[{kind:'NO',dev:'M0.0'}]], outs:[{kind:'TON',dev:'T0',db:'Delay_Timer_DB',presetSec:3}]},
+      {title:'Motor 2',comment:'Jalan 3 detik setelah Motor 1',branches:[[{kind:'NO',dev:'M0.0'},{kind:'NO',dev:'T0'}]], outs:[{kind:'OUT',dev:'Q0.1'}]}
+    ],
+    guide:[
+      {t:'Tekan Start_PB (%I0.0). Motor 1 (%Q0.0) langsung jalan, kotak TON mulai menghitung 3 detik.', set:{'I0.0':true}, scans:1},
+      {t:'Lepaskan Start_PB. Motor 1 tetap jalan, Motor 2 masih menunggu timer.', set:{'I0.0':false}, scans:15},
+      {t:'Tunggu sampai TON selesai (3 detik). Motor 2 (%Q0.1) sekarang ikut jalan.', set:{}, scans:25},
+      {t:'Tekan Stop_PB (%I0.1). Kedua motor berhenti bersamaan.', set:{'I0.1':true}, scans:1},
+      {t:'Lepaskan Stop_PB. Selesai! Pola ini dipakai supaya beban listrik tidak melonjak saat semua motor start bersamaan.', set:{'I0.1':false}, scans:1}
+    ],
+    devices:[['%I0.0','Tombol Start_PB.'],['%I0.1','Tombol Stop_PB.'],['%M0.0','Relay "System_Run" (seal-in).'],['"Delay_Timer_DB"','Kotak TON T#3s — jeda sebelum Motor 2 ikut jalan.'],['%Q0.0','Motor 1 — jalan duluan, langsung saat Start_PB.'],['%Q0.1','Motor 2 — jalan 3 detik setelah Motor 1.']],
+    machine:{type:'twomotor'}
+  },
+  kedip:{
+    name:'💡 Lampu Kedip (Flasher)',
+    title:'Lampu Kedip / Flasher (Osilator 2 Timer)',
+    desc:'Tekan <b>%I0.0 (Start_PB)</b> → lampu <b>%Q0.0</b> berkedip terus: nyala 1 detik, mati 1 detik, berulang. <b>%I0.1</b> menghentikan. Dua kotak <code>TON</code> (<code>T#1s</code> + <code>T#1s</code>) dirantai jadi osilator — pola klasik untuk lampu peringatan/beacon di panel &amp; mesin.',
+    how:'<b>Cara kerja — dua timer gantian kayak estafet pendek:</b><br><b>On_Timer_DB</b> ngitung 1 detik sambil lampu <b>%Q0.0</b> nyala. Selesai → <b>Off_Timer_DB</b> ngitung 1 detik, lampu mati. Selesai → dia me-reset timer nyala, lampu nyala lagi. Hasilnya: <b>1 detik nyala, 1 detik mati</b>.<br><b>Cara pintas di lapangan:</b> pakai clock memory bit 1 Hz (pengganti M8013-nya Mitsubishi) langsung ke %Q0.0 — tanpa timer sama sekali.',
+    sensors:[],
+    inputLabels:{'I0.0':'Start_PB','I0.1':'Stop_PB'},
+    names:{'I0.0':'Start_PB','I0.1':'Stop_PB','M0.0':'System_Run',T0:'On_Timer',T1:'Off_Timer','Q0.0':'Flash_Lamp'},
+    program:[
+      {title:'Sistem Jalan',comment:'Seal-in System_Run',branches:[[{kind:'NO',dev:'I0.0'},{kind:'NC',dev:'I0.1'}],[{kind:'NO',dev:'M0.0'},{kind:'NC',dev:'I0.1'}]], outs:[{kind:'OUT',dev:'M0.0'}]},
+      {title:'Timer Nyala',comment:'TON T#1s — fase lampu NYALA',branches:[[{kind:'NO',dev:'M0.0'},{kind:'NC',dev:'T1'}]], outs:[{kind:'TON',dev:'T0',db:'On_Timer_DB',presetSec:1}]},
+      {title:'Timer Mati',comment:'TON T#1s — fase lampu MATI, lalu me-reset timer nyala',branches:[[{kind:'NO',dev:'T0'}]], outs:[{kind:'TON',dev:'T1',db:'Off_Timer_DB',presetSec:1}]},
+      {title:'Lampu Kedip',comment:'Nyala selama timer nyala belum selesai',branches:[[{kind:'NO',dev:'M0.0'},{kind:'NC',dev:'T0'}]], outs:[{kind:'OUT',dev:'Q0.0'}]}
+    ],
+    guide:[
+      {t:'Tekan Start_PB (%I0.0). Relay %M0.0 mengunci dan lampu %Q0.0 mulai menyala.', set:{'I0.0':true}, scans:1},
+      {t:'Lepaskan Start_PB. Lampu tetap menyala… tapi kotak TON nyala sedang menghitung 1 detik.', set:{'I0.0':false}, scans:12},
+      {t:'Timer nyala selesai → lampu MATI, dan timer mati mulai menghitung 1 detik masa mati.', set:{}, scans:12},
+      {t:'Timer mati selesai → timer nyala reset, lampu menyala lagi. Begitu terus bergantian: inilah flasher!', set:{}, scans:25},
+      {t:'Tekan Stop_PB (%I0.1) untuk mematikan flasher.', set:{'I0.1':true}, scans:1},
+      {t:'Lepaskan Stop_PB. Selesai!', set:{'I0.1':false}, scans:1}
+    ],
+    devices:[['%I0.0','Tombol Start_PB.'],['%I0.1','Tombol Stop_PB.'],['%M0.0','Relay "System_Run" (seal-in).'],['"On_Timer_DB"','Kotak TON T#1s — fase lampu NYALA.'],['"Off_Timer_DB"','Kotak TON T#1s — fase lampu MATI, lalu me-reset timer nyala.'],['%Q0.0','Lampu kedip — nyala selama timer nyala belum selesai.']],
+    machine:{type:'flasher'}
+  }
+};
+
+let exKey='konveyor', exState=freshState(), exInputs={}, exRunning=false, exTimer=null, machineState=null;
+I_DEVS.forEach(d=>exInputs[d]=false);
+
+function freshMachine(type){
+  if(type==='conveyor') return {boxes:[], spawn:0, count:0};
+  if(type==='motor') return {angle:0};
+  if(type==='tank') return {level:15};
+  if(type==='stardelta') return {angle:0};
+  if(type==='fwdrev') return {angle:0};
+  if(type==='twomotor') return {a1:0,a2:0};
+  if(type==='flasher') return {};
+  return {};
+}
+function findBoxDb(prog,dev){
+  for(const r of prog){
+    for(const br of r.branches) for(const el of br){ if(isBoxKind(el.kind)&&el.dev===dev) return el.db||null; }
+    for(const o of rungOuts(r)){ if(isBoxKind(o.kind)&&o.dev===dev) return o.db||null; }
+  }
+  return null;
+}
+function loadExample(key){
+  exKey=key;
+  const ex=EXAMPLES[key];
+  exState=freshState();
+  I_DEVS.forEach(d=>exInputs[d]=false);
+  machineState=freshMachine(ex.machine.type);
+  exScanCount=0; exLastEvent='—'; guideIdx=0;
+  document.getElementById('exTitle').textContent=ex.title;
+  document.getElementById('exDesc').innerHTML=ex.desc;
+  document.getElementById('exHow').innerHTML=ex.how;
+  document.getElementById('exDevices').innerHTML='<h4>🔍 Penjelasan Device — satu-satu</h4>'+(ex.devices||[]).map(v=>'<div class="devrow"><code>'+v[0]+'</code><span>'+v[1]+'</span></div>').join('');
+  document.getElementById('gxTitle').textContent='Main [OB1] — '+ex.title;
+  document.querySelectorAll('#exPicker .btn').forEach(b=>b.classList.toggle('sel',b.dataset.ex===key));
+  exRenderAll();
+  guideRender();
+}
+function exToggleInput(d){
+  if(EXAMPLES[exKey].sensors.includes(d)) return;
+  exInputs[d]=!exInputs[d];
+  exRenderInputs();
+  if(!exRunning) exRenderLadder();
+}
+let exInBtns={}, exOutLamps={}, exMonCache='';
+function exBuildPanels(){
+  const ex=EXAMPLES[exKey];
+  document.getElementById('exInputs').innerHTML=I_DEVS.map(d=>{
+    const isSensor=ex.sensors.includes(d);
+    const lbl=isSensor? (ex.sensorLabels[d]||'sensor') : (ex.inputLabels[d]||'');
+    return '<button class="xbtn'+(isSensor?' sensor':'')+'" data-x="'+d+'" onclick="exToggleInput(\''+d+'\')">'+fmtDev(d)+(lbl?'<small>'+lbl+'</small>':'')+'</button>';
+  }).join('');
+  exInBtns={}; document.querySelectorAll('#exInputs [data-x]').forEach(b=>exInBtns[b.dataset.x]=b);
+  document.getElementById('exOutputs').innerHTML=Q_DEVS.map(d=>{
+    const n=ex.names&&ex.names[d];
+    return '<div class="lamp" data-y="'+d+'"><div class="dot"></div>'+fmtDev(d)+(n?'<small>'+esc(n)+'</small>':'')+'</div>';
+  }).join('');
+  exOutLamps={}; document.querySelectorAll('#exOutputs [data-y]').forEach(b=>exOutLamps[b.dataset.y]=b);
+  exMonCache='';
+}
+function exRenderInputs(){
+  I_DEVS.forEach(d=>{ const b=exInBtns[d]; if(b) b.classList.toggle('on',!!exInputs[d]); });
+}
+function exRenderOutputs(){
+  Q_DEVS.forEach(d=>{ const b=exOutLamps[d]; if(b) b.classList.toggle('on',!!exState.bits[d]); });
+}
+function exRenderMonitor(){
+  let html='';
+  M_DEVS.forEach(d=>{ if(exState.bits[d]) html+='<div class="mon"><b>'+fmtDev(d)+'</b> : <span class="on">ON</span></div>'; });
+  T_DEVS.forEach(d=>{ const t=exState.timers[d]; if(t.boxMode){ const db=findBoxDb(EXAMPLES[exKey].program,d); html+='<div class="mon"><b>'+d+(db?' &quot;'+esc(db)+'&quot;':'')+'</b> : ET '+(t.cur/10).toFixed(1)+'s / PT '+fmtTime(t.boxPresetSec)+(t.done?' <span class="on">Q ON</span>':'')+'</div>'; } });
+  C_DEVS.forEach(d=>{ const c=exState.counters[d]; if(c.pv>0){ const db=findBoxDb(EXAMPLES[exKey].program,d); html+='<div class="mon"><b>'+d+(db?' &quot;'+esc(db)+'&quot;':'')+'</b> : CV '+c.cur+' / PV '+c.pv+(c.done?' <span class="on">Q ON</span>':'')+'</div>'; } });
+  const out=html||'<div class="mon">—</div>';
+  if(out!==exMonCache){ exMonCache=out; document.getElementById('exMonitor').innerHTML=out; }
+}
+function exRenderLadder(){ updateGX(EXAMPLES[exKey].program, exState, exInputs); }
+function exRenderAll(){ exBuildPanels(); buildGX(EXAMPLES[exKey].program,'gxLadder',EXAMPLES[exKey].names); buildMachine(); exUpdateAll(); }
+function exUpdateAll(){
+  exRenderInputs(); exRenderOutputs(); exRenderLadder(); exRenderMonitor(); updateMachine();
+  setTxt(document.getElementById('exScanInfo'),'Scan: '+exScanCount);
+  setTxt(document.getElementById('exEvent'),'Kejadian terakhir: '+exLastEvent);
+}
+function loadIntoEditor(key){
+  const ex=EXAMPLES[key];
+  program=JSON.parse(JSON.stringify(ex.program));
+  // pakai nama tag contoh sebagai PLC Tags di editor (biar tampilannya sama)
+  Object.keys(ex.names||{}).forEach(d=>{ if(LABEL_DEVS.includes(d)) labels[d]=ex.names[d]; });
+  saveLabels(); syncDbCounter();
+  state=freshState();
+  switchTab('bebas');
+  renderLabels(); renderLadder(); renderMonitor(); renderOutputs();
+}
+
+function machineSensors(){
+  const ex=EXAMPLES[exKey], t=ex.machine.type;
+  if(t==='conveyor'){
+    // sensor %I0.2: pulsa 1 scan saat kotak melewati posisi sensor (x=430)
+    exInputs['I0.2'] = machineState.boxes.some(b=>b.x>=428 && b.x<436);
+  } else if(t==='tank'){
+    exInputs['I0.1'] = machineState.level>=88;
+    exInputs['I0.2'] = machineState.level<=12;
+  }
+}
+function machineUpdate(){
+  const t=EXAMPLES[exKey].machine.type, ms=machineState, Y=exState.bits;
+  if(t==='conveyor'){
+    if(Y['Q0.0']){
+      ms.spawn++;
+      if(ms.spawn>=16){ ms.spawn=0; if(!ms.boxes.some(b=>b.x<70)) ms.boxes.push({x:20}); }
+      ms.boxes.forEach(b=>b.x+=7);
+      ms.boxes=ms.boxes.filter(b=>b.x<640);
+    }
+  } else if(t==='motor'){
+    if(Y['Q0.0']) ms.angle=(ms.angle+24)%360;
+  } else if(t==='tank'){
+    if(Y['Q0.0']) ms.level=Math.min(100,ms.level+1.6);
+    if(Y['Q0.1']) ms.level=Math.max(0,ms.level-2.4);
+  } else if(t==='stardelta'){
+    if(Y['Q0.0']) ms.angle=(ms.angle+24)%360;
+  } else if(t==='fwdrev'){
+    if(Y['Q0.0']) ms.angle=(ms.angle+24)%360;
+    if(Y['Q0.1']) ms.angle=(ms.angle-24+360)%360;
+  } else if(t==='twomotor'){
+    if(Y['Q0.0']) ms.a1=(ms.a1+24)%360;
+    if(Y['Q0.1']) ms.a2=(ms.a2+24)%360;
+  }
+}
+let mRefs={};
+function buildMachineSVG(){
+  const t=EXAMPLES[exKey].machine.type;
+  let svg='';
+  if(t==='conveyor'){
+    let boxes='';
+    for(let i=0;i<10;i++) boxes+='<g class="mbox" style="display:none">'
+      +'<polygon points="0,66 26,66 26,88 0,88" fill="#c98a3d" stroke="#7a4d16" stroke-width="1.5"/>'
+      +'<polygon points="0,66 8,57 34,57 26,66" fill="#e8b26a" stroke="#7a4d16" stroke-width="1.5"/>'
+      +'<polygon points="26,66 34,57 34,79 26,88" fill="#9c6524" stroke="#7a4d16" stroke-width="1.5"/>'
+      +'<line x1="0" y1="77" x2="26" y2="77" stroke="#7a4d16" stroke-width="1.5"/></g>';
+    svg='<svg viewBox="0 0 680 150"><defs>'
+      +'<linearGradient id="gBelt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b7186"/><stop offset="1" stop-color="#2c3a49"/></linearGradient>'
+      +'<radialGradient id="gShadow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#000" stop-opacity="0.45"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>'
+      +'</defs>'
+      +'<ellipse cx="340" cy="144" rx="320" ry="6" fill="url(#gShadow)"/>'
+      +'<rect x="10" y="88" width="660" height="14" fill="url(#gBelt)"/><rect x="10" y="88" width="660" height="4" fill="#7d97ad"/>'
+      +[40,140,240,340,440,540,640].map(x=>'<circle cx="'+x+'" cy="109" r="7" fill="#22303f" stroke="#5b7186" stroke-width="2"/>').join('')
+      +'<rect x="20" y="116" width="10" height="26" fill="#3a4a5c"/><rect x="650" y="116" width="10" height="26" fill="#3a4a5c"/>'
+      +boxes
+      +'<rect id="mSensor" x="428" y="26" width="8" height="62" fill="#ffb020"/>'
+      +'<text x="432" y="18" fill="#e8eef4" font-size="12" text-anchor="middle">sensor %I0.2</text>'
+      +'<circle id="mLampY1" cx="640" cy="30" r="11" fill="#2a3644" stroke="#5b7186" stroke-width="2"/>'
+      +'<text x="640" y="56" fill="#e8eef4" font-size="11" text-anchor="middle">%Q0.1 selesai</text>'
+      +'<text id="mMotorTxt" x="20" y="140" fill="#9db2c6" font-size="13" font-weight="bold">MOTOR %Q0.0: STOP</text>'
+      +'<text id="mCountTxt" x="660" y="140" fill="#e8eef4" font-size="13" text-anchor="end">Terhitung: 0 / 5</text>'
+      +'</svg>';
+  } else if(t==='motor'){
+    svg='<svg viewBox="0 0 680 190"><defs>'
+      +'<radialGradient id="gMotor" cx="0.35" cy="0.3" r="0.9"><stop offset="0" stop-color="#3d5875"/><stop offset="1" stop-color="#1b2836"/></radialGradient>'
+      +'<linearGradient id="gBlade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7cc4ff"/><stop offset="1" stop-color="#2b7fd4"/></linearGradient>'
+      +'<radialGradient id="gShadow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#000" stop-opacity="0.45"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>'
+      +'</defs>'
+      +'<ellipse cx="340" cy="172" rx="110" ry="8" fill="url(#gShadow)"/>'
+      +'<circle cx="340" cy="92" r="62" fill="url(#gMotor)" stroke="#5b7186" stroke-width="3"/>'
+      +'<g id="mFan"><path d="M340 92 L340 38 A54 54 0 0 1 387 65 Z" fill="url(#gBlade)"/><path d="M340 92 L387 119 A54 54 0 0 1 340 146 Z" fill="url(#gBlade)"/><path d="M340 92 L293 119 A54 54 0 0 1 293 65 Z" fill="url(#gBlade)"/></g>'
+      +'<circle cx="340" cy="92" r="12" fill="#5b7186"/>'
+      +'<rect x="290" y="156" width="100" height="10" fill="#3a4a5c"/>'
+      +'<text id="mMotorTxt" x="340" y="184" fill="#9db2c6" font-size="14" font-weight="bold" text-anchor="middle">MOTOR %Q0.0: DIAM</text>'
+      +'</svg>';
+  } else if(t==='traffic'){
+    const lamp=(id,y,color,label)=>'<circle id="mH'+id+'" cx="340" cy="'+y+'" r="34" fill="none" stroke="'+color+'" stroke-width="2" opacity="0.5" style="display:none"/><circle id="mL'+id+'" cx="340" cy="'+y+'" r="26" fill="#2a3644" stroke="#5b7186" stroke-width="3"/><text x="385" y="'+(y+5)+'" fill="#e8eef4" font-size="13">'+label+'</text>';
+    svg='<svg viewBox="0 0 680 250"><defs>'
+      +'<linearGradient id="gBox" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#26364a"/><stop offset="0.5" stop-color="#141c26"/><stop offset="1" stop-color="#0d141d"/></linearGradient>'
+      +'<radialGradient id="gShadow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#000" stop-opacity="0.45"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>'
+      +'</defs>'
+      +'<ellipse cx="340" cy="246" rx="80" ry="5" fill="url(#gShadow)"/>'
+      +'<rect x="305" y="8" width="70" height="196" rx="12" fill="url(#gBox)" stroke="#5b7186" stroke-width="3"/>'
+      +lamp('2',42,'#ff3b30','%Q0.2 MERAH')
+      +lamp('1',106,'#ffb020','%Q0.1 KUNING')
+      +lamp('0',170,'#2ee66b','%Q0.0 HIJAU')
+      +'<rect x="332" y="204" width="16" height="40" fill="#3a4a5c"/>'
+      +'</svg>';
+  } else if(t==='tank'){
+    svg='<svg viewBox="0 0 680 230"><defs>'
+      +'<linearGradient id="gWater" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc4ff"/><stop offset="1" stop-color="#2b7fd4"/></linearGradient>'
+      +'<radialGradient id="gPump" cx="0.35" cy="0.3" r="0.9"><stop offset="0" stop-color="#3d5875"/><stop offset="1" stop-color="#1b2836"/></radialGradient>'
+      +'<radialGradient id="gShadow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#000" stop-opacity="0.45"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>'
+      +'</defs>'
+      +'<ellipse cx="340" cy="200" rx="120" ry="7" fill="url(#gShadow)"/>'
+      +'<rect x="250" y="30" width="180" height="160" fill="#16222f" stroke="#5b7186" stroke-width="3"/>'
+      +'<rect id="mWater" x="252" y="166" width="176" height="22" fill="url(#gWater)" opacity="0.85"/>'
+      +'<line x1="250" y1="56" x2="430" y2="56" stroke="#ffb020" stroke-width="2" stroke-dasharray="5,4"/><text x="438" y="60" fill="#ffb020" font-size="12">%I0.1 level atas</text>'
+      +'<line x1="250" y1="170" x2="430" y2="170" stroke="#ffb020" stroke-width="2" stroke-dasharray="5,4"/><text x="438" y="174" fill="#ffb020" font-size="12">%I0.2 level bawah</text>'
+      +'<path id="mPipeIn" d="M120 60 L250 60" stroke="#3a4a5c" stroke-width="7"/><circle cx="95" cy="60" r="24" fill="url(#gPump)" stroke="#5b7186" stroke-width="3"/><text x="95" y="65" fill="#e8eef4" font-size="12" text-anchor="middle">POMPA</text>'
+      +'<text id="mPumpTxt" x="95" y="102" fill="#9db2c6" font-size="12" text-anchor="middle">%Q0.0 OFF</text>'
+      +'<path id="mPipeOut" d="M340 190 L340 216 L560 216" stroke="#3a4a5c" stroke-width="7" fill="none"/><text id="mValveTxt" x="470" y="208" fill="#e8eef4" font-size="12">katup buang %Q0.1 tutup</text>'
+      +'<circle id="mLampY2" cx="580" cy="60" r="11" fill="#2a3644" stroke="#5b7186" stroke-width="2"/><text x="580" y="86" fill="#e8eef4" font-size="11" text-anchor="middle">%Q0.2 penuh</text>'
+      +'<text id="mLevelTxt" x="340" y="226" fill="#e8eef4" font-size="13" text-anchor="middle">Level: 15%</text>'
+      +'</svg>';
+  } else if(t==='stardelta'){
+    svg='<svg viewBox="0 0 680 215"><defs>'
+      +'<radialGradient id="gMotor" cx="0.35" cy="0.3" r="0.9"><stop offset="0" stop-color="#3d5875"/><stop offset="1" stop-color="#1b2836"/></radialGradient>'
+      +'<linearGradient id="gBlade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7cc4ff"/><stop offset="1" stop-color="#2b7fd4"/></linearGradient>'
+      +'<radialGradient id="gShadow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#000" stop-opacity="0.45"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>'
+      +'</defs>'
+      +'<ellipse cx="200" cy="168" rx="95" ry="8" fill="url(#gShadow)"/>'
+      +'<circle cx="200" cy="95" r="58" fill="url(#gMotor)" stroke="#5b7186" stroke-width="3"/>'
+      +'<g id="mFan"><path d="M200 95 L200 45 A50 50 0 0 1 243 70 Z" fill="url(#gBlade)"/><path d="M200 95 L243 120 A50 50 0 0 1 200 145 Z" fill="url(#gBlade)"/><path d="M200 95 L157 120 A50 50 0 0 1 157 70 Z" fill="url(#gBlade)"/></g>'
+      +'<circle cx="200" cy="95" r="11" fill="#5b7186"/>'
+      +'<rect x="155" y="155" width="90" height="9" fill="#3a4a5c"/>'
+      +'<text x="200" y="182" fill="#e8eef4" font-size="12" text-anchor="middle">MOTOR 3 FASA</text>'
+      +'<circle id="mLampY0" cx="420" cy="55" r="13" fill="#2a3644" stroke="#5b7186" stroke-width="2"/><text x="442" y="59" fill="#e8eef4" font-size="12">%Q0.0 · KM1 UTAMA</text>'
+      +'<circle id="mLampY1" cx="420" cy="95" r="13" fill="#2a3644" stroke="#5b7186" stroke-width="2"/><text x="442" y="99" fill="#e8eef4" font-size="12">%Q0.1 · KM3 STAR (Y)</text>'
+      +'<circle id="mLampY2" cx="420" cy="135" r="13" fill="#2a3644" stroke="#5b7186" stroke-width="2"/><text x="442" y="139" fill="#e8eef4" font-size="12">%Q0.2 · KM2 DELTA (Δ)</text>'
+      +'<text id="mModeTxt" x="340" y="205" fill="#9db2c6" font-size="16" font-weight="bold" text-anchor="middle">MATI</text>'
+      +'</svg>';
+  } else if(t==='fwdrev'){
+    svg='<svg viewBox="0 0 680 215"><defs>'
+      +'<radialGradient id="gMotor" cx="0.35" cy="0.3" r="0.9"><stop offset="0" stop-color="#3d5875"/><stop offset="1" stop-color="#1b2836"/></radialGradient>'
+      +'<linearGradient id="gBlade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7cc4ff"/><stop offset="1" stop-color="#2b7fd4"/></linearGradient>'
+      +'<radialGradient id="gShadow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#000" stop-opacity="0.45"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>'
+      +'</defs>'
+      +'<ellipse cx="340" cy="168" rx="110" ry="8" fill="url(#gShadow)"/>'
+      +'<circle cx="340" cy="92" r="62" fill="url(#gMotor)" stroke="#5b7186" stroke-width="3"/>'
+      +'<g id="mFan"><path d="M340 92 L340 38 A54 54 0 0 1 387 65 Z" fill="url(#gBlade)"/><path d="M340 92 L387 119 A54 54 0 0 1 340 146 Z" fill="url(#gBlade)"/><path d="M340 92 L293 119 A54 54 0 0 1 293 65 Z" fill="url(#gBlade)"/></g>'
+      +'<circle cx="340" cy="92" r="12" fill="#5b7186"/>'
+      +'<rect x="290" y="156" width="100" height="10" fill="#3a4a5c"/>'
+      +'<circle id="mLampY0" cx="90" cy="80" r="13" fill="#2a3644" stroke="#5b7186" stroke-width="2"/><text x="90" y="112" fill="#e8eef4" font-size="12" text-anchor="middle">%Q0.0 MAJU</text>'
+      +'<circle id="mLampY1" cx="590" cy="80" r="13" fill="#2a3644" stroke="#5b7186" stroke-width="2"/><text x="590" y="112" fill="#e8eef4" font-size="12" text-anchor="middle">%Q0.1 MUNDUR</text>'
+      +'<text id="mDirTxt" x="340" y="200" fill="#9db2c6" font-size="16" font-weight="bold" text-anchor="middle">DIAM</text>'
+      +'</svg>';
+  } else if(t==='twomotor'){
+    const fan=(id,cx)=>'<circle cx="'+cx+'" cy="90" r="52" fill="url(#gMotor)" stroke="#5b7186" stroke-width="3"/>'
+      +'<g id="'+id+'"><path d="M'+cx+' 90 L'+cx+' 46 A44 44 0 0 1 '+(cx+38)+' 68 Z" fill="url(#gBlade)"/><path d="M'+cx+' 90 L'+(cx+38)+' 112 A44 44 0 0 1 '+cx+' 134 Z" fill="url(#gBlade)"/><path d="M'+cx+' 90 L'+(cx-38)+' 112 A44 44 0 0 1 '+(cx-38)+' 68 Z" fill="url(#gBlade)"/></g>'
+      +'<circle cx="'+cx+'" cy="90" r="10" fill="#5b7186"/>';
+    svg='<svg viewBox="0 0 680 205"><defs>'
+      +'<radialGradient id="gMotor" cx="0.35" cy="0.3" r="0.9"><stop offset="0" stop-color="#3d5875"/><stop offset="1" stop-color="#1b2836"/></radialGradient>'
+      +'<linearGradient id="gBlade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7cc4ff"/><stop offset="1" stop-color="#2b7fd4"/></linearGradient>'
+      +'<radialGradient id="gShadow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#000" stop-opacity="0.45"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>'
+      +'</defs>'
+      +'<ellipse cx="190" cy="152" rx="85" ry="7" fill="url(#gShadow)"/><ellipse cx="490" cy="152" rx="85" ry="7" fill="url(#gShadow)"/>'
+      +fan('mFan1',190)+fan('mFan2',490)
+      +'<rect x="150" y="144" width="80" height="8" fill="#3a4a5c"/><rect x="450" y="144" width="80" height="8" fill="#3a4a5c"/>'
+      +'<text x="190" y="172" fill="#e8eef4" font-size="12" text-anchor="middle">MOTOR 1 (%Q0.0)</text>'
+      +'<text x="490" y="172" fill="#e8eef4" font-size="12" text-anchor="middle">MOTOR 2 (%Q0.1)</text>'
+      +'<text id="mTimerTxt" x="340" y="198" fill="#9db2c6" font-size="14" font-weight="bold" text-anchor="middle">TON: —</text>'
+      +'</svg>';
+  } else if(t==='flasher'){
+    svg='<svg viewBox="0 0 680 215"><defs>'
+      +'<linearGradient id="gPole" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5b7186"/><stop offset="0.5" stop-color="#2c3a49"/><stop offset="1" stop-color="#5b7186"/></linearGradient>'
+      +'<radialGradient id="gShadow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#000" stop-opacity="0.45"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>'
+      +'</defs>'
+      +'<ellipse cx="340" cy="196" rx="90" ry="7" fill="url(#gShadow)"/>'
+      +'<rect x="332" y="120" width="16" height="70" fill="url(#gPole)"/>'
+      +'<rect x="300" y="188" width="80" height="8" rx="3" fill="#3a4a5c"/>'
+      +'<rect x="312" y="108" width="56" height="14" rx="3" fill="#22303f" stroke="#5b7186" stroke-width="2"/>'
+      +'<circle id="mBeaconHalo" cx="340" cy="72" r="52" fill="none" stroke="#ffb020" stroke-width="3" opacity="0.55" style="display:none"/>'
+      +'<circle id="mBeacon" cx="340" cy="72" r="38" fill="#2a3644" stroke="#5b7186" stroke-width="3"/>'
+      +'<ellipse cx="326" cy="58" rx="12" ry="7" fill="#ffffff" opacity="0.25"/>'
+      +'<text id="mLampTxt" x="340" y="210" fill="#9db2c6" font-size="15" font-weight="bold" text-anchor="middle">LAMPU MATI</text>'
+      +'</svg>';
+  }
+  const box=document.getElementById('machine');
+  box.innerHTML=svg;
+  mRefs={};
+  ['mSensor','mLampY1','mMotorTxt','mCountTxt','mFan','mL0','mL1','mL2','mH0','mH1','mH2','mWater','mPipeIn','mPipeOut','mPumpTxt','mValveTxt','mLampY2','mLevelTxt','mLampY0','mModeTxt','mDirTxt','mFan1','mFan2','mTimerTxt','mBeacon','mBeaconHalo','mLampTxt'].forEach(id=>{
+    const n=document.getElementById(id); if(n) mRefs[id]=n;
+  });
+  mRefs.boxes=[...box.querySelectorAll('.mbox')];
+}
+function setTxt(el,txt){ if(el && el.textContent!==txt) el.textContent=txt; }
+function setFill(el,color){ if(el && el.getAttribute('fill')!==color) el.setAttribute('fill',color); }
+function updateMachineSVG(){
+  const t=EXAMPLES[exKey].machine.type, ms=machineState, Y=exState.bits, R=mRefs;
+  if(t==='conveyor'){
+    R.boxes.forEach((g,i)=>{
+      const b=ms.boxes[i];
+      if(b){ g.style.display=''; g.setAttribute('transform','translate('+b.x+' 0)'); }
+      else g.style.display='none';
+    });
+    setFill(R.mSensor, exInputs['I0.2']?'#2ee66b':'#ffb020');
+    setFill(R.mLampY1, Y['Q0.1']?'#2ee66b':'#2a3644');
+    setTxt(R.mMotorTxt,'MOTOR %Q0.0: '+(Y['Q0.0']?'JALAN':'STOP')); setFill(R.mMotorTxt, Y['Q0.0']?'#2ee66b':'#9db2c6');
+    setTxt(R.mCountTxt,'Terhitung: '+exState.counters.C0.cur+' / 5');
+  } else if(t==='motor'){
+    if(R.mFan) R.mFan.setAttribute('transform','rotate('+ms.angle+' 340 92)');
+    setTxt(R.mMotorTxt,'MOTOR %Q0.0: '+(Y['Q0.0']?'BERPUTAR':'DIAM')); setFill(R.mMotorTxt, Y['Q0.0']?'#2ee66b':'#9db2c6');
+  } else if(t==='traffic'){
+    setFill(R.mL0, Y['Q0.0']?'#2ee66b':'#2a3644'); if(R.mH0) R.mH0.style.display=Y['Q0.0']?'':'none';
+    setFill(R.mL1, Y['Q0.1']?'#ffb020':'#2a3644'); if(R.mH1) R.mH1.style.display=Y['Q0.1']?'':'none';
+    setFill(R.mL2, Y['Q0.2']?'#ff3b30':'#2a3644'); if(R.mH2) R.mH2.style.display=Y['Q0.2']?'':'none';
+  } else if(t==='tank'){
+    const waterH=ms.level*1.5;
+    if(R.mWater){ R.mWater.setAttribute('y',188-waterH); R.mWater.setAttribute('height',waterH); }
+    if(R.mPipeIn) R.mPipeIn.setAttribute('stroke', Y['Q0.0']?'#3ea6ff':'#3a4a5c');
+    if(R.mPipeOut) R.mPipeOut.setAttribute('stroke', Y['Q0.1']?'#3ea6ff':'#3a4a5c');
+    setTxt(R.mPumpTxt,'%Q0.0 '+(Y['Q0.0']?'ON':'OFF')); setFill(R.mPumpTxt, Y['Q0.0']?'#2ee66b':'#9db2c6');
+    setTxt(R.mValveTxt,'katup buang %Q0.1 '+(Y['Q0.1']?'BUKA':'tutup'));
+    setFill(R.mLampY2, Y['Q0.2']?'#2ee66b':'#2a3644');
+    setTxt(R.mLevelTxt,'Level: '+Math.round(ms.level)+'%');
+  } else if(t==='stardelta'){
+    if(R.mFan) R.mFan.setAttribute('transform','rotate('+ms.angle+' 200 95)');
+    setFill(R.mLampY0, Y['Q0.0']?'#2ee66b':'#2a3644');
+    setFill(R.mLampY1, Y['Q0.1']?'#ffb020':'#2a3644');
+    setFill(R.mLampY2, Y['Q0.2']?'#2ee66b':'#2a3644');
+    setTxt(R.mModeTxt, Y['Q0.2']?'DELTA (Δ) — full speed':(Y['Q0.1']?'STAR (Y) — start pelan':'MATI'));
+    setFill(R.mModeTxt, Y['Q0.2']?'#2ee66b':(Y['Q0.1']?'#ffb020':'#9db2c6'));
+  } else if(t==='fwdrev'){
+    if(R.mFan) R.mFan.setAttribute('transform','rotate('+ms.angle+' 340 92)');
+    setFill(R.mLampY0, Y['Q0.0']?'#2ee66b':'#2a3644');
+    setFill(R.mLampY1, Y['Q0.1']?'#ffb020':'#2a3644');
+    setTxt(R.mDirTxt, Y['Q0.0']?'MAJU (CW)':(Y['Q0.1']?'MUNDUR (CCW)':'DIAM'));
+    setFill(R.mDirTxt, Y['Q0.0']?'#2ee66b':(Y['Q0.1']?'#ffb020':'#9db2c6'));
+  } else if(t==='twomotor'){
+    if(R.mFan1) R.mFan1.setAttribute('transform','rotate('+ms.a1+' 190 90)');
+    if(R.mFan2) R.mFan2.setAttribute('transform','rotate('+ms.a2+' 490 90)');
+    setTxt(R.mTimerTxt, exState.bits['M0.0']? ('TON: '+exState.timers.T0.cur+'/PT '+exState.timers.T0.preset+(exState.timers.T0.done?' — Motor 2 boleh jalan!':'')) : 'TON: —');
+    setFill(R.mTimerTxt, exState.timers.T0.done?'#2ee66b':'#9db2c6');
+  } else if(t==='flasher'){
+    setFill(R.mBeacon, Y['Q0.0']?'#ffb020':'#2a3644');
+    if(R.mBeaconHalo) R.mBeaconHalo.style.display=Y['Q0.0']?'':'none';
+    setTxt(R.mLampTxt, Y['Q0.0']?'LAMPU NYALA':'LAMPU MATI');
+    setFill(R.mLampTxt, Y['Q0.0']?'#ffb020':'#9db2c6');
+  }
+}
+function buildMachine(){ buildMachineSVG(); }
+function updateMachine(){ updateMachineSVG(); }
+function exTick(){
+  exOneScan();
+  if(!document.hidden) exUpdateAll();
+}
+function exToggleRun(){
+  exRunning=!exRunning;
+  const btn=document.getElementById('exBtnRun'), st=document.getElementById('exRunStatus');
+  document.getElementById('onlineBadge').classList.toggle('on',exRunning||running);
+  if(exRunning){ btn.textContent='⏸ STOP'; st.textContent='▶ RUN (scan 100 ms)'; st.className='status run'; exTimer=setInterval(exTick,100); }
+  else { btn.textContent='▶ RUN'; st.textContent='■ STOP'; st.className='status stop'; clearInterval(exTimer); }
+}
+function exReset(){
+  exState=freshState();
+  I_DEVS.forEach(d=>exInputs[d]=false);
+  machineState=freshMachine(EXAMPLES[exKey].machine.type);
+  exScanCount=0; exLastEvent='—'; guideIdx=0;
+  exRenderAll();
+  guideRender();
+}
+/* ================= PANDUAN STEP-BY-STEP ================= */
+let guideIdx=0, exScanCount=0, exLastEvent='—';
+function exSnapshot(){
+  const bits={}, tDone={}, cDone={}, cCur={};
+  [...Q_DEVS,...M_DEVS].forEach(d=>bits[d]=!!exState.bits[d]);
+  T_DEVS.forEach(d=>tDone[d]=exState.timers[d].done);
+  C_DEVS.forEach(d=>{ cDone[d]=exState.counters[d].done; cCur[d]=exState.counters[d].cur; });
+  return {bits,tDone,cDone,cCur};
+}
+function exDiffEvent(a,b){
+  const ev=[];
+  [...Q_DEVS,...M_DEVS].forEach(d=>{ if(a.bits[d]!==b.bits[d]) ev.push(fmtDev(d)+(b.bits[d]?' ON':' OFF')); });
+  T_DEVS.forEach(d=>{ if(!a.tDone[d]&&b.tDone[d]) ev.push(d+'.Q ON'); });
+  C_DEVS.forEach(d=>{ if(a.cCur[d]!==b.cCur[d]) ev.push(d+' = '+b.cCur[d]); if(!a.cDone[d]&&b.cDone[d]) ev.push(d+'.Q ON'); });
+  return ev.join(', ');
+}
+function exOneScan(){
+  machineSensors();
+  const before=exSnapshot();
+  step(exState, EXAMPLES[exKey].program, exInputs);
+  machineUpdate();
+  exScanCount++;
+  const msg=exDiffEvent(before, exSnapshot());
+  if(msg) exLastEvent='Scan '+exScanCount+': '+msg;
+}
+function exStepOnce(){ exOneScan(); exUpdateAll(); }
+function guideRender(){
+  const g=EXAMPLES[exKey].guide||[];
+  const txt=document.getElementById('guideText'), btn=document.getElementById('guideBtn');
+  if(!txt||!btn) return;
+  if(guideIdx>=g.length){ txt.innerHTML='✔ <b>Semua langkah selesai!</b> Sekarang coba sendiri: tekan RUN dan mainkan tombol inputnya, atau tekan “Ulangi Panduan” untuk mengulang.'; btn.textContent='✔ Panduan Selesai'; }
+  else { txt.innerHTML='<b>Langkah '+(guideIdx+1)+' dari '+g.length+':</b> '+g[guideIdx].t; btn.textContent='▶ Jalankan Langkah Ini'; }
+}
+function guideNext(){
+  const ex=EXAMPLES[exKey], g=ex.guide||[];
+  if(guideIdx>=g.length) return;
+  const s=g[guideIdx];
+  Object.keys(s.set||{}).forEach(k=>{ if(!ex.sensors.includes(k)) exInputs[k]=s.set[k]; });
+  const n=s.scans||1;
+  for(let i=0;i<n;i++) exOneScan();
+  exUpdateAll();
+  guideIdx++;
+  guideRender();
+}
+function guideReset(){ exReset(); }
+
+/* ================= MODE BEBAS (EDITOR) ================= */
+let program=[];
+let inputs={}; I_DEVS.forEach(d=>inputs[d]=false);
+let state=freshState();
+let running=false, timerId=null;
+let dbSeq=0;
+function nextDb(kind){ dbSeq++; return (kind==='CTU'?'Counter_DB':'Timer_DB')+dbSeq; }
+function syncDbCounter(){
+  let mx=0;
+  const scanEl=el=>{ if(el.db){ const m=/(\d+)$/.exec(el.db); if(m) mx=Math.max(mx,+m[1]); } };
+  program.forEach(r=>{
+    r.branches.forEach(br=>br.forEach(el=>{ scanEl(el); (el.or||[]).forEach(scanEl); }));
+    rungOuts(r).forEach(scanEl);
+  });
+  dbSeq=Math.max(dbSeq,mx);
+}
+function usedBoxDevs(kind){
+  const s=new Set();
+  const scanEl=el=>{ if(el.kind===kind) s.add(el.dev); else if(isTimerKind(el.kind)&&isTimerKind(kind)) s.add(el.dev); else if(el.kind==='CTU'&&kind==='CTU') s.add(el.dev); };
+  program.forEach(r=>{
+    r.branches.forEach(br=>br.forEach(el=>{ scanEl(el); (el.or||[]).forEach(scanEl); }));
+    rungOuts(r).forEach(scanEl);
+  });
+  return s;
+}
+function freeTimerDev(){ const used=usedBoxDevs('TON'); return T_DEVS.find(d=>!used.has(d))||'T0'; }
+function freeCounterDev(){ const used=usedBoxDevs('CTU'); return C_DEVS.find(d=>!used.has(d))||'C0'; }
+
+function newEl(){ return {kind:'NO',dev:'I0.0'}; }
+function newOut(dev){ return {kind:'OUT',dev:dev||'Q0.0'}; }
+function newNetwork(){ return {title:'Network Baru',comment:'',branches:[[newEl()]],outs:[newOut()]}; }
+function ensureOuts(rung){ if(!rung.outs){ rung.outs=[rung.out||newOut()]; delete rung.out; } return rung.outs; }
+function addNetwork(){ program.push(newNetwork()); renderLadder(); }
+function clearProgram(){ program=[]; state=freshState(); renderLadder(); renderMonitor(); renderOutputs(); }
+function resetSim(){ state=freshState(); renderLadder(); renderMonitor(); renderOutputs(); }
+function opts(list,sel,fmt){ return list.map(d=>'<option value="'+d+'"'+(d===sel?' selected':'')+'>'+(fmt?fmt(d):d)+'</option>').join(''); }
+function elPower(el){ return elPow(state,el,inputs); }
+
+let ladRefs=[];
+let tcRefs=[];
+let boxRefs=[];
+function flowCls(hot){
+  if(!running) return '';
+  return hot?'hot':'cold';
+}
+function setFlowCls(n,cls,cur){
+  if(cur!==cls){ n.classList.remove('hot','cold'); if(cls) n.classList.add(cls); }
+}
+function updateLadderHot(){
+  for(const r of ladRefs){
+    const t=r.parts[0], ri=+r.parts[1], bi=+r.parts[2], ei=+r.parts[3];
+    let hot;
+    if(t==='e') hot=elSelfPow(state,program[ri].branches[bi][ei],inputs);
+    else if(t==='p'){ const oi=+r.parts[4]; const el=program[ri].branches[bi][ei]; hot=el&&el.or&&el.or[oi]?elSelfPow(state,el.or[oi],inputs):false; }
+    else if(t==='v'){ if(r.parts[2]==='out'){ hot=rungCond(state,program[ri],inputs); } else { const el=program[ri].branches[bi][ei]; hot=el?elPow(state,el,inputs):false; } }
+    else if(t==='q'){ const el=program[ri].branches[bi][ei]; hot=el?elOrPow(state,el,inputs):false; }
+    else if(t==='w') hot= ei<0 ? program[ri].branches[bi].every(el=>elPow(state,el,inputs)) : elPow(state,program[ri].branches[bi][ei],inputs);
+    else hot=rungCond(state,program[ri],inputs);
+    const cls=flowCls(hot);
+    const cur=r.n.classList.contains('hot')?'hot':(r.n.classList.contains('cold')?'cold':'');
+    setFlowCls(r.n,cls,cur);
+  }
+  for(const r of tcRefs){
+    const o=rungOuts(program[r.ri])[r.oi]; if(!o) continue; let txt='';
+    if(isTimerKind(o.kind)){ const t=state.timers[o.dev]; txt='ET '+(t.cur/10).toFixed(1)+'s / PT '+fmtTime(o.presetSec||5); }
+    else if(o.kind==='CTU'){ const c=state.counters[o.dev]; txt='CV '+c.cur+' / PV '+(o.pv||5); }
+    if(r.txt!==txt){ r.txt=txt; r.n.textContent=txt; }
+  }
+  for(const r of boxRefs){
+    const el=program[r.ri]&&program[r.ri].branches[r.bi]&&program[r.ri].branches[r.bi][r.ei];
+    if(!el||!isBoxKind(el.kind)) continue;
+    let txt='';
+    if(isTimerKind(el.kind)){ const t=state.timers[el.dev]; txt='ET '+(t.cur/10).toFixed(1)+'s / PT '+fmtTime(el.presetSec||5); }
+    else if(el.kind==='CTU'){ const c=state.counters[el.dev]; txt='CV '+c.cur+' / PV '+(el.pv||5); }
+    if(r.txt!==txt){ r.txt=txt; r.n.textContent=txt; }
+  }
+}
+/* ---- Kabel kontinu: bus vertikal di kanan kolom cabang ----
+   Menghubungkan garis kabel tiap cabang (whole-network OR) ke kabel output.
+   Kalau layout belum tersedia (tab tersembunyi / jsdom) bus disembunyikan. */
+function layoutWireBus(wrap){
+  if(!wrap) return;
+  const cols=wrap.querySelectorAll('.branches,.gx-branches');
+  cols.forEach(col=>{
+    let bus=null;
+    for(const ch of col.children){ if(ch.classList&&ch.classList.contains('wirebus')){ bus=ch; break; } }
+    if(!bus){ bus=document.createElement('div'); bus.className='wirebus'; col.appendChild(bus); }
+    const branches=[];
+    for(const ch of col.children){ if(ch.classList&&(ch.classList.contains('branch')||ch.classList.contains('gx-branch'))) branches.push(ch); }
+    if(branches.length<2){ bus.style.display='none'; return; }
+    const firstWire=branches[0].querySelector('.wire,.gx-wire');
+    const lastWire=branches[branches.length-1].querySelector('.wire,.gx-wire');
+    if(!firstWire||!lastWire){ bus.style.display='none'; return; }
+    const cr=col.getBoundingClientRect();
+    const r0=firstWire.getBoundingClientRect(), r1=lastWire.getBoundingClientRect();
+    if(!r0.height||!r1.height){ bus.style.display='none'; return; }
+    const top=(r0.top-cr.top)+r0.height/2, bot=(r1.top-cr.top)+r1.height/2;
+    bus.style.display='block'; bus.style.top=top+'px'; bus.style.height=Math.max(0,bot-top)+'px';
+  });
+}
+function elKindOpts(el){
+  return '<option value="NO"'+(el.kind==='NO'?' selected':'')+'>NO</option>'
+    +'<option value="NC"'+(el.kind==='NC'?' selected':'')+'>NC</option>'
+    +'<option value="TON"'+(el.kind==='TON'?' selected':'')+'>TON</option>'
+    +'<option value="TP"'+(el.kind==='TP'?' selected':'')+'>TP</option>'
+    +'<option value="TOF"'+(el.kind==='TOF'?' selected':'')+'>TOF</option>'
+    +'<option value="CTU"'+(el.kind==='CTU'?' selected':'')+'>CTU</option>';
+}
+function elDevSelect(ri,bi,ei,el){
+  if(isTimerKind(el.kind)) return '<select onchange="setElDev('+ri+','+bi+','+ei+',this.value)">'+opts(T_DEVS,el.dev)+'</select>';
+  if(el.kind==='CTU') return '<select onchange="setElDev('+ri+','+bi+','+ei+',this.value)">'+opts(C_DEVS,el.dev)+'</select>';
+  return '<select onchange="setElDev('+ri+','+bi+','+ei+',this.value)">'+opts(CONTACT_DEVS,el.dev,fmtDev)+'</select>';
+}
+function elExtraControls(ri,bi,ei,el){
+  if(isTimerKind(el.kind)) return ' <input type="number" min="0.1" max="60" step="0.1" value="'+(el.presetSec||5)+'" style="width:56px" title="Preset (detik) — tampil sebagai T#…s" onchange="setElPresetSec('+ri+','+bi+','+ei+',this.value)">s';
+  if(el.kind==='CTU') return ' PV<input type="number" min="1" max="999" value="'+(el.pv||5)+'" style="width:52px" onchange="setElPv('+ri+','+bi+','+ei+',this.value)"> R<select onchange="setElRDev('+ri+','+bi+','+ei+',this.value)">'+opts(I_DEVS,el.rDev||'I0.3',fmtDev)+'</select>';
+  return '';
+}
+function renderLadder(){
+  const wrap=document.getElementById('ladder');
+  if(program.length===0){
+    ladRefs=[]; tcRefs=[]; boxRefs=[];
+    wrap.innerHTML='<p style="margin:4px;color:#555">Program kosong. Klik “+ Network” untuk mulai.</p>';
+    return;
+  }
+  let html='';
+  program.forEach((rung,ri)=>{
+    html+='<div class="nw-head"><b>Network '+(ri+1)+'</b> · <input class="nw-title" value="'+esc(rung.title||'')+'" placeholder="Judul network" onchange="setNetTitle('+ri+',this.value)"> <input class="nw-comment" value="'+esc(rung.comment||'')+'" placeholder="Komentar…" onchange="setNetComment('+ri+',this.value)"> <button class="del" title="Hapus Network" onclick="delNetwork('+ri+')">✕</button></div>';
+    html+='<div class="rung"><div class="rungnum">'+(ri+1)+'</div><div class="rail"></div><div class="branches">';
+    rung.branches.forEach((br,bi)=>{
+      html+='<div class="branch"><div class="wire" data-lad="w:'+ri+':'+bi+':-1"></div>';
+      br.forEach((el,ei)=>{
+        const isBox=isBoxKind(el.kind);
+        html+='<div class="el'+(isBox?' boxel':'')+'" data-lad="e:'+ri+':'+bi+':'+ei+'">'
+          +'<div class="elwire" data-lad="v:'+ri+':'+bi+':'+ei+'"></div>'
+          +'<div class="dev">'+(isBox?boxLabelHTML(el):devLabelHTML(el.dev))+'</div>'+(isBox?gxBoxSVG(el):gxContactSVG(el.kind,false))
+          +(isBox?'<div class="tcval" data-box="'+ri+':'+bi+':'+ei+'"></div>':'')
+          +'<div class="ctrl"><select onchange="setElKind('+ri+','+bi+','+ei+',this.value)">'+elKindOpts(el)+'</select> '
+          +elDevSelect(ri,bi,ei,el)
+          +elExtraControls(ri,bi,ei,el)
+          +' <button class="del" title="Hapus" onclick="delEl('+ri+','+bi+','+ei+')">✕</button>'
+          +' <button class="btn secondary small oradd" title="Cabang OR sejajar kontak ini saja (mis. seal-in)" onclick="addElOr('+ri+','+bi+','+ei+')">+ OR</button></div>';
+        if(el.or&&el.or.length){
+          html+='<div class="orwrap">'
+            +'<div class="orvert orvert-l'+(isBox?' orvert-bx':'')+'" data-lad="q:'+ri+':'+bi+':'+ei+'"></div>'
+            +'<div class="orvert orvert-r'+(isBox?' orvert-bx':'')+'" data-lad="q:'+ri+':'+bi+':'+ei+'"></div>';
+          el.or.forEach((o,oi)=>{
+            html+='<div class="orel" data-lad="p:'+ri+':'+bi+':'+ei+':'+oi+'">'
+              +'<div class="elwire"></div>'
+              +'<div class="dev">'+devLabelHTML(o.dev)+'</div>'+gxContactSVG(o.kind,false)
+              +'<div class="ctrl"><select onchange="setElOrKind('+ri+','+bi+','+ei+','+oi+',this.value)">'
+              +'<option value="NO"'+(o.kind==='NO'?' selected':'')+'>NO</option>'
+              +'<option value="NC"'+(o.kind==='NC'?' selected':'')+'>NC</option></select> '
+              +'<select onchange="setElOrDev('+ri+','+bi+','+ei+','+oi+',this.value)">'+opts(CONTACT_DEVS,o.dev,fmtDev)+'</select>'
+              +' <button class="del" title="Hapus cabang OR" onclick="delElOr('+ri+','+bi+','+ei+','+oi+')">✕</button></div>'
+              +'</div>';
+          });
+          html+='</div>';
+        }
+        html+='</div><div class="wire" data-lad="w:'+ri+':'+bi+':'+ei+'"></div>';
+      });
+      html+='</div>';
+    });
+    const outs=rungOuts(rung);
+    html+='</div><div class="outbox"><div class="wire" data-lad="o:'+ri+'" style="min-width:20px"></div><div class="outstack">';
+    outs.forEach((o,oi)=>{
+      const isBox=isBoxKind(o.kind);
+      html+='<div class="el'+(isBox?' boxel':'')+'" data-lad="c:'+ri+':'+oi+'"><div class="elwire" data-lad="v:'+ri+':out:'+oi+'"></div><div class="dev">'+(isBox?boxLabelHTML(o):devLabelHTML(o.dev))+'</div>'+(isBox?gxBoxSVG(o):gxCoilSVG(o,false))
+        +(isBox?'<div class="tcval" data-tc="'+ri+':'+oi+'"></div>':'')
+        +'<div class="ctrl"><select onchange="setOutKindAt('+ri+','+oi+',this.value)">'
+        +['OUT','SET','RST','TON','TP','TOF','CTU'].map(k=>'<option value="'+k+'"'+(o.kind===k?' selected':'')+'>'+k+'</option>').join('')
+        +'</select> ';
+      if(isTimerKind(o.kind)) html+='<select onchange="setOutDevAt('+ri+','+oi+',this.value)">'+opts(T_DEVS,o.dev)+'</select>';
+      else if(o.kind==='CTU') html+='<select onchange="setOutDevAt('+ri+','+oi+',this.value)">'+opts(C_DEVS,o.dev)+'</select>';
+      else html+='<select onchange="setOutDevAt('+ri+','+oi+',this.value)">'+opts(COIL_DEVS,o.dev,fmtDev)+'</select>';
+      if(isTimerKind(o.kind)) html+=' <input type="number" min="0.1" max="60" step="0.1" value="'+(o.presetSec||5)+'" style="width:56px" title="Preset (detik)" onchange="setOutPresetAt('+ri+','+oi+',this.value)">s';
+      if(o.kind==='CTU') html+=' PV<input type="number" min="1" max="999" value="'+(o.pv||5)+'" style="width:52px" onchange="setOutPvAt('+ri+','+oi+',this.value)"> R<select onchange="setOutRDevAt('+ri+','+oi+',this.value)">'+opts(I_DEVS,o.rDev||'I0.3',fmtDev)+'</select>';
+      if(oi>0) html+=' <button class="del" title="Hapus output" onclick="delOutput('+ri+','+oi+')">✕</button>';
+      html+='</div></div>';
+    });
+    html+='</div></div><div class="rail"></div></div>';
+    html+='<div class="rungtools">'
+      + rung.branches.map((br,bi)=>{
+          const suf = rung.branches.length>1 ? ' '+(bi+1) : '';
+          return '<button class="btn secondary small branchadd" title="Tambah kontak seri di jalur ini'+(rung.branches.length>1?' (cabang '+(bi+1)+')':'')+'" onclick="addEl('+ri+','+bi+')">+ Kontak (seri)'+suf+'</button>'
+            +'<button class="btn secondary small boxadd" title="Tambah kotak timer IEC (TON/TP/TOF) di tengah Network" onclick="addBoxEl('+ri+','+bi+')">⏱ + Timer Box'+suf+'</button>'
+            +'<button class="btn secondary small boxadd" title="Tambah kotak counter CTU di tengah Network" onclick="addCounterEl('+ri+','+bi+')">🔢 + Counter Box'+suf+'</button>';
+        }).join('')
+      +'<button class="btn secondary small" onclick="addBranch('+ri+')">+ Cabang OR</button>'
+      +'<button class="btn secondary small" onclick="addOutput('+ri+')">+ Output</button>'
+      +'<button class="btn secondary small" onclick="delNetwork('+ri+')">Hapus Network</button>'
+      +'</div>';
+  });
+  html+='<div class="gx-end">—[ END ]—</div>';
+  wrap.innerHTML=html;
+  ladRefs=[...wrap.querySelectorAll('[data-lad]')].map(n=>({n,parts:n.dataset.lad.split(':'),h:null}));
+  tcRefs=[...wrap.querySelectorAll('[data-tc]')].map(n=>{const p=n.dataset.tc.split(':');return {n,ri:+p[0],oi:+(p[1]||0),txt:null};});
+  boxRefs=[...wrap.querySelectorAll('[data-box]')].map(n=>{const p=n.dataset.box.split(':');return {n,ri:+p[0],bi:+p[1],ei:+p[2],txt:null};});
+  updateLadderHot();
+  layoutWireBus(wrap);
+}
+function setNetTitle(ri,v){ program[ri].title=String(v||'').slice(0,60); renderLadder(); }
+function setNetComment(ri,v){ program[ri].comment=String(v||'').slice(0,120); renderLadder(); }
+function setElKind(ri,bi,ei,v){
+  const el=program[ri].branches[bi][ei]; el.kind=v;
+  if(isTimerKind(v)){ if(!T_DEVS.includes(el.dev)) el.dev=freeTimerDev(); if(el.presetSec==null) el.presetSec=5; if(!el.db) el.db=nextDb('TON'); }
+  else if(v==='CTU'){ if(!C_DEVS.includes(el.dev)) el.dev=freeCounterDev(); if(el.pv==null) el.pv=5; if(!el.rDev) el.rDev='I0.3'; if(!el.db) el.db=nextDb('CTU'); }
+  renderLadder();
+}
+function setElDev(ri,bi,ei,v){ program[ri].branches[bi][ei].dev=v; renderLadder(); }
+function setElPresetSec(ri,bi,ei,v){
+  const el=program[ri].branches[bi][ei];
+  let s=parseFloat(v); if(isNaN(s)) s=5;
+  el.presetSec=Math.min(60,Math.max(0.1,Math.round(s*10)/10));
+  renderLadder();
+}
+function setElPv(ri,bi,ei,v){ const el=program[ri].branches[bi][ei]; el.pv=Math.max(1,parseInt(v)||5); renderLadder(); }
+function setElRDev(ri,bi,ei,v){ program[ri].branches[bi][ei].rDev=v; renderLadder(); }
+function addBoxEl(ri,bi){ program[ri].branches[bi].push({kind:'TON',dev:freeTimerDev(),db:nextDb('TON'),presetSec:5}); renderLadder(); }
+function addCounterEl(ri,bi){ program[ri].branches[bi].push({kind:'CTU',dev:freeCounterDev(),db:nextDb('CTU'),pv:5,rDev:'I0.3'}); renderLadder(); }
+function delEl(ri,bi,ei){ program[ri].branches[bi].splice(ei,1); if(program[ri].branches[bi].length===0) program[ri].branches.splice(bi,1); if(program[ri].branches.length===0) program[ri].branches.push([newEl()]); renderLadder(); }
+function addEl(ri,bi){ program[ri].branches[bi].push(newEl()); renderLadder(); }
+/* ---- Cabang OR per-kontak: paralel cuma sejajar satu kontak ---- */
+function addElOr(ri,bi,ei){ const el=program[ri].branches[bi][ei]; if(!el.or) el.or=[]; el.or.push(newEl()); renderLadder(); }
+function delElOr(ri,bi,ei,oi){ const el=program[ri].branches[bi][ei]; if(!el.or) return; el.or.splice(oi,1); if(el.or.length===0) delete el.or; renderLadder(); }
+function setElOrKind(ri,bi,ei,oi,v){ program[ri].branches[bi][ei].or[oi].kind=v; renderLadder(); }
+function setElOrDev(ri,bi,ei,oi,v){ program[ri].branches[bi][ei].or[oi].dev=v; renderLadder(); }
+function addBranch(ri){ program[ri].branches.push([newEl()]); renderLadder(); }
+function delNetwork(ri){ program.splice(ri,1); state=freshState(); renderLadder(); renderMonitor(); renderOutputs(); }
+function setOutKindAt(ri,oi,v){
+  const o=ensureOuts(program[ri])[oi]; o.kind=v;
+  if(isTimerKind(v)){ if(!T_DEVS.includes(o.dev)) o.dev=freeTimerDev(); if(o.presetSec==null) o.presetSec=5; if(!o.db) o.db=nextDb('TON'); }
+  else if(v==='CTU'){ if(!C_DEVS.includes(o.dev)) o.dev=freeCounterDev(); if(o.pv==null) o.pv=5; if(!o.rDev) o.rDev='I0.3'; if(!o.db) o.db=nextDb('CTU'); }
+  else if(!COIL_DEVS.includes(o.dev)) o.dev='Q0.0';
+  renderLadder();
+}
+function setOutDevAt(ri,oi,v){ ensureOuts(program[ri])[oi].dev=v; renderLadder(); }
+function setOutPresetAt(ri,oi,v){ const o=ensureOuts(program[ri])[oi]; let s=parseFloat(v); if(isNaN(s)) s=5; o.presetSec=Math.min(60,Math.max(0.1,Math.round(s*10)/10)); renderLadder(); }
+function setOutPvAt(ri,oi,v){ ensureOuts(program[ri])[oi].pv=Math.max(1,parseInt(v)||5); renderLadder(); }
+function setOutRDevAt(ri,oi,v){ ensureOuts(program[ri])[oi].rDev=v; renderLadder(); }
+function addOutput(ri){
+  const outs=ensureOuts(program[ri]);
+  const used=outs.map(o=>o.dev);
+  outs.push(newOut(Q_DEVS.find(d=>!used.includes(d))||'Q0.0'));
+  renderLadder();
+}
+function delOutput(ri,oi){
+  const outs=ensureOuts(program[ri]);
+  if(outs.length<=1) return;
+  outs.splice(oi,1);
+  renderLadder();
+}
+
+let inCache='', outCache='', monCache='';
+function renderInputs(){
+  const html=I_DEVS.map(d=>{
+    const l=getLabel(d);
+    return '<button class="xbtn'+(inputs[d]?' on':'')+'" onclick="toggleInput(\''+d+'\')">'+(l?esc(l)+'<small>'+fmtDev(d)+'</small>':fmtDev(d))+'</button>';
+  }).join('');
+  if(html!==inCache){ inCache=html; document.getElementById('inputPanel').innerHTML=html; }
+}
+function toggleInput(d){ inputs[d]=!inputs[d]; renderInputs(); if(!running){ updateLadderHot(); } }
+function renderOutputs(){
+  const html=Q_DEVS.map(d=>{
+    const l=getLabel(d);
+    return '<div class="lamp'+(state.bits[d]?' on':'')+'"><div class="dot"></div>'+(l?esc(l)+'<small>'+fmtDev(d)+'</small>':fmtDev(d))+'</div>';
+  }).join('');
+  if(html!==outCache){ outCache=html; document.getElementById('outputPanel').innerHTML=html; }
+  renderSim();
+}
+let simCache={};
+function renderSim(){
+  SIM_DEVS.forEach(d=>{
+    const on=!!state.bits[d];
+    if(simCache[d]===on) return;
+    simCache[d]=on;
+    const card=document.getElementById('sim'+d), st=document.getElementById('sim'+d+'s');
+    if(card) card.classList.toggle('on',on);
+    if(st) st.textContent=on?'ON':'OFF';
+  });
+}
+function renderMonitor(){
+  let html='';
+  M_DEVS.forEach(d=>{ html+='<div class="mon"><b>'+monDevHTML(d)+'</b> : '+(state.bits[d]?'<span class="on">ON</span>':'OFF')+'</div>'; });
+  T_DEVS.forEach(d=>{ const t=state.timers[d]; if(t.boxMode){ const db=findBoxDb(program,d); html+='<div class="mon"><b>'+d+(db?' &quot;'+esc(db)+'&quot;':'')+'</b> : ET '+(t.cur/10).toFixed(1)+'s / PT '+fmtTime(t.boxPresetSec)+' · '+t.boxMode+(t.done?' <span class="on">Q ON</span>':'')+'</div>'; } });
+  C_DEVS.forEach(d=>{ const c=state.counters[d]; if(c.pv>0){ const db=findBoxDb(program,d); html+='<div class="mon"><b>'+d+(db?' &quot;'+esc(db)+'&quot;':'')+'</b> : CV '+c.cur+' / PV '+c.pv+(c.done?' <span class="on">Q ON</span>':'')+'</div>'; } });
+  if(html!==monCache){ monCache=html; document.getElementById('monitor').innerHTML=html; }
+}
+function tick(){ step(state,program,inputs); if(!document.hidden){ updateLadderHot(); renderOutputs(); renderMonitor(); } }
+function toggleRun(){
+  running=!running;
+  const btn=document.getElementById('btnRun'), st=document.getElementById('runStatus');
+  document.getElementById('onlineBadge').classList.toggle('on',exRunning||running);
+  if(running){ btn.textContent='⏸ STOP'; st.textContent='▶ RUN (scan 100 ms)'; st.className='status run'; timerId=setInterval(tick,100); }
+  else { btn.textContent='▶ RUN'; st.textContent='■ STOP'; st.className='status stop'; clearInterval(timerId); updateLadderHot(); }
+}
+
+/* ================= STARTER PROGRAM (Mode Bebas default) ================= */
+const STARTER=[
+  {title:'Motor Start-Stop',comment:'Seal-in: START mengunci motor',branches:[[{kind:'NO',dev:'I0.0',or:[{kind:'NO',dev:'Q0.0'}]},{kind:'NC',dev:'I0.1'}]], outs:[{kind:'OUT',dev:'Q0.0'}]}
+];
+
+/* ================= TABS & INIT ================= */
+let curTab='introductions';
+function switchTab(name){
+  curTab=name;
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));
+  document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('active',s.id==='tab-'+name));
+  if(name==='contoh'){ layoutWireBus(document.getElementById('gxLadder')); }
+  else if(name==='bebas'){ layoutWireBus(document.getElementById('ladder')); }
+}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
+
+document.getElementById('exPicker').innerHTML=Object.keys(EXAMPLES).map(k=>
+  '<button class="btn secondary" data-ex="'+k+'" onclick="loadExample(\''+k+'\')">'+EXAMPLES[k].name+'</button>').join('');
+
+loadExample('konveyor');
+program=JSON.parse(JSON.stringify(STARTER));
+loadLabels(); buildLabelGrid();
+renderInputs(); renderOutputs(); renderLadder(); renderMonitor(); renderSimLabels();
+</script>
+</body>
+</html>
