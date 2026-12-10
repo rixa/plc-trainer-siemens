@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PLC Trainer — Siemens Style | TIA Portal / S7-1200</title>
 <style>
-  /* PLC Trainer — Siemens Style v1.1 (TIA Portal / SIMATIC S7-1200, CPU 1214C) — tema gelap default, font lebih besar, simbol ladder lebih tebal */
+  /* PLC Trainer — Siemens Style v1.3 (TIA Portal / SIMATIC S7-1200, CPU 1214C) — tema gelap pekat, tulisan & simbol ladder ditebelin lagi */
   :root{
     --bg:#E8E8E8; --panel:#ffffff; --panel2:#f2f5f7; --line:#c8d2dc;
     --text:#1c2733; --muted:#5a6b7c; --accent:#009999; --accent-d:#007a7a;
@@ -13,16 +13,17 @@
     --ink:#111111; --gxbg:#ffffff; --code-bg:#eef3f6; --code-fg:#8a5f00;
     --bad:#d33; --lamp-off:#dfe6ec; --amber-text:#b97d00; --note-bg:#e6f4f4;
   }
-  /* Tema gelap (default — tema terang terlalu silau): panel gelap, teks terang.
-     Semua teks alamat (I/Q/M, timer, PLC Tags, monitor) pakai var(--text) /
-     var(--ink) yang di tema gelap jadi putih terang. */
+  /* Tema gelap pekat (default, v1.3 — hitam pekat, bukan abu-biru buram):
+     teks putih murni, kontras tajam, tanpa warna pudar. */
   html[data-theme="dark"]{
-    --bg:#0f172a; --panel:#1e293b; --panel2:#273449; --line:#3b4a61;
-    --text:#f1f5f9; --muted:#94a3b8; --accent:#00b3b3; --accent-d:#33cccc;
-    --green:#22c55e; --amber:#f5a623; --blue:#60a5fa; --rail:#64748b;
-    --ink:#e8eef4; --gxbg:#16202e; --code-bg:#1e293b; --code-fg:#fbbf24;
-    --bad:#f87171; --lamp-off:#334155; --amber-text:#fbbf24; --note-bg:#123a3a;
+    --bg:#000000; --panel:#0d0d0d; --panel2:#161616; --line:#333333;
+    --text:#ffffff; --muted:#d4d4d4; --accent:#00d4d4; --accent-d:#4de8e8;
+    --green:#2bff6b; --amber:#ffb020; --blue:#6ab0ff; --rail:#9ca3af;
+    --ink:#ffffff; --gxbg:#000000; --code-bg:#161616; --code-fg:#ffd34d;
+    --bad:#ff6b6b; --lamp-off:#262626; --amber-text:#ffbf47; --note-bg:#0a2e2e;
   }
+  html[data-theme="dark"] .gx{border-color:#3f3f3f}
+  html[data-theme="dark"] .el select, html[data-theme="dark"] .el input, html[data-theme="dark"] .orel select{border-color:#555555}
   *{box-sizing:border-box}
   body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:16px}
   header{background:linear-gradient(135deg,#007a7a,#009999);border-bottom:3px solid var(--accent-d);padding:16px 20px;color:#fff}
@@ -87,17 +88,17 @@
   .gx-body{padding:8px 10px;min-width:560px}
   .gx-rung{display:flex;align-items:stretch;margin-bottom:8px}
   .gx-step{width:34px;flex:none;color:var(--accent-d);font-size:12.5px;text-align:right;padding-right:6px;padding-top:16px}
-  .gx-rail{width:4px;background:var(--ink);flex:none}
+  .gx-rail{width:6px;background:var(--ink);flex:none}
   .gx-branches{flex:1;display:flex;flex-direction:column;gap:8px;justify-content:center}
   .gx-branch{display:flex;align-items:center}
-  .gx-wire{height:3px;background:var(--ink);flex:1;min-width:16px}
+  .gx-wire{height:4px;background:var(--ink);flex:1;min-width:16px}
   .gx-wire.hot{background:var(--green);box-shadow:0 0 4px rgba(0,160,0,.5)}
   .gx-wire.cold{background:var(--blue)}
   .gx-el{text-align:center;flex:none;padding:0 1px}
-  .gx-el .dev{font-size:14px;font-weight:700;height:auto;min-height:14px;line-height:1.15;color:var(--ink);max-width:78px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .gx-el .dev{font-size:16px;font-weight:800;height:auto;min-height:14px;line-height:1.15;color:var(--ink);max-width:78px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .gx-el.hot .dev{color:var(--green)}
   .gx-el.cold .dev{color:var(--blue)}
-  .gx-el .devcode{font-size:12.5px;font-weight:700;color:var(--ink)}
+  .gx-el .devcode{font-size:14px;font-weight:800;color:var(--ink)}
   .gx-el.hot .devcode{color:var(--green)}
   .gx-el.cold .devcode{color:var(--blue)}
   .gx-el.hot svg line,.gx-el.hot svg circle,.gx-el.hot svg rect:not(.wbg){stroke:var(--green)}
@@ -117,15 +118,15 @@
   .nw-head .del{background:none;border:none;color:var(--bad);cursor:pointer;font-size:13px;padding:0 2px}
   /* editor ladder (TIA white style, compact geometry like Mitsubishi v5.10–v5.13) */
   .rung{display:flex;align-items:stretch;margin:0 0 18px;min-width:520px}
-  .rail{width:4px;background:var(--ink);flex:none}
+  .rail{width:6px;background:var(--ink);flex:none}
   .rungnum{color:var(--accent-d);font-size:12.5px;width:34px;flex:none;padding-top:26px;text-align:right;padding-right:6px}
   .branches{flex:1;display:flex;flex-direction:column;gap:4px;justify-content:center;padding:0}
   .branch{display:flex;align-items:center;gap:2px;flex-wrap:wrap}
-  .wire{height:3px;background:var(--ink);flex:1;min-width:14px}
+  .wire{height:4px;background:var(--ink);flex:1;min-width:14px}
   .wire.hot{background:var(--green);box-shadow:0 0 4px rgba(0,160,0,.5)}
   .wire.cold{background:var(--blue)}
   .el{text-align:center;flex:none;padding:0 1px;min-width:74px}
-  .el .dev{font-size:14px;font-weight:700;height:16px;color:var(--ink)}
+  .el .dev{font-size:16px;font-weight:800;height:16px;color:var(--ink)}
   .el.hot .dev{color:var(--green)}
   .el.cold .dev{color:var(--blue)}
   .el.hot svg line,.el.hot svg circle,.el.hot svg rect:not(.wbg){stroke:var(--green)}
@@ -144,10 +145,10 @@
   .oradd{flex:none;margin-left:2px}
   .orwrap{border-left:2px solid #111;border-right:2px solid #111;border-bottom:2px solid #111;margin:3px 10px 0;padding:5px 2px 2px}
   .orel{text-align:center}
-  .orel .dev{font-size:14px;font-weight:700;height:auto;min-height:14px;line-height:1.15;color:var(--ink)}
+  .orel .dev{font-size:16px;font-weight:800;height:auto;min-height:14px;line-height:1.15;color:var(--ink)}
   .orel.hot .dev{color:var(--green)}
   .orel.cold .dev{color:var(--blue)}
-  .orel .devcode{font-size:11px;font-weight:400;color:var(--muted)}
+  .orel .devcode{font-size:13px;font-weight:700;color:var(--muted)}
   .orel.hot .devcode{color:var(--green)}
   .orel.cold .devcode{color:var(--blue)}
   .orel.hot svg line,.orel.hot svg circle,.orel.hot svg rect:not(.wbg){stroke:var(--green)}
@@ -196,7 +197,7 @@
   .labelgrid input{width:100%;margin-top:2px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:6px;font-size:13.5px;padding:4px 6px;box-sizing:border-box}
   .lamp small{display:block;font-size:10.5px;font-weight:400}
   .el .dev{height:auto;min-height:16px;line-height:1.15}
-  .el .devcode{font-size:11px;font-weight:400;color:var(--muted)}
+  .el .devcode{font-size:13px;font-weight:700;color:var(--muted)}
   .el.hot .devcode{color:var(--green)}
   .el.cold .devcode{color:var(--blue)}
   .mon .moncode{font-size:12.5px;color:var(--muted);font-weight:400}
@@ -241,7 +242,7 @@
   .el .tcval{margin-top:0;height:11px}
   .el .ctrl{margin-top:0;height:22px;overflow:hidden;padding:0 10px}
   .el svg{display:block;margin:0 auto;position:relative;z-index:1}
-  .elwire{position:absolute;left:0;right:0;top:31px;height:3px;background:var(--ink);z-index:0}
+  .elwire{position:absolute;left:0;right:0;top:31px;height:4px;background:var(--ink);z-index:0}
   .elwire.hot{background:var(--green);box-shadow:0 0 4px rgba(0,160,0,.5)}
   .elwire.cold{background:var(--blue)}
   .orel{position:relative}
@@ -251,14 +252,14 @@
   .orel.hot .elwire{background:var(--green);box-shadow:0 0 4px rgba(0,160,0,.5)}
   .orel.cold .elwire{background:var(--blue)}
   .orwrap{position:relative;margin:3px 4px 0;padding:0;border:none}
-  .orvert{position:absolute;top:-41px;bottom:35px;width:3px;background:var(--ink)}
+  .orvert{position:absolute;top:-41px;bottom:35px;width:4px;background:var(--ink)}
   .orvert-l{left:0}
   .orvert-r{right:0}
   .orvert-bx{top:-52px}
   .orvert.hot{background:var(--green);box-shadow:0 0 4px rgba(0,160,0,.5)}
   .orvert.cold{background:var(--blue)}
   .branches{position:relative}
-  .wirebus{position:absolute;right:0;width:3px;background:var(--ink);display:none}
+  .wirebus{position:absolute;right:0;width:4px;background:var(--ink);display:none}
   .wirebus.hot{background:var(--green)}
   .wirebus.cold{background:var(--blue)}
   .rungnum{padding-top:26px}
@@ -685,19 +686,19 @@ function step(st,prog,inputs){
 /* ================= TIA-STYLE LADDER RENDERER ================= */
 function gxContactSVG(kind,hot){
   const c='#111';
-  const slash=kind==='NC'?'<line x1="16" y1="26" x2="44" y2="4" stroke="'+c+'" stroke-width="3"/>':'';
+  const slash=kind==='NC'?'<line x1="16" y1="26" x2="44" y2="4" stroke="'+c+'" stroke-width="4"/>':'';
   return '<svg width="60" height="30" viewBox="0 0 60 30">'
     +'<rect class="wbg" x="0" y="0" width="60" height="30" fill="#fff"/>'
-    +'<line x1="0" y1="15" x2="18" y2="15" stroke="'+c+'" stroke-width="3"/>'
-    +'<line x1="42" y1="15" x2="60" y2="15" stroke="'+c+'" stroke-width="3"/>'
-    +'<line x1="20" y1="4" x2="20" y2="26" stroke="'+c+'" stroke-width="4.5"/>'
-    +'<line x1="40" y1="4" x2="40" y2="26" stroke="'+c+'" stroke-width="4.5"/>'+slash+'</svg>';
+    +'<line x1="0" y1="15" x2="18" y2="15" stroke="'+c+'" stroke-width="4"/>'
+    +'<line x1="42" y1="15" x2="60" y2="15" stroke="'+c+'" stroke-width="4"/>'
+    +'<line x1="20" y1="4" x2="20" y2="26" stroke="'+c+'" stroke-width="6"/>'
+    +'<line x1="40" y1="4" x2="40" y2="26" stroke="'+c+'" stroke-width="6"/>'+slash+'</svg>';
 }
 function gxCoilSVG(out,hot){
   const c='#111';
-  if(out.kind==='OUT') return '<svg width="60" height="30" viewBox="0 0 60 30"><rect class="wbg" x="0" y="0" width="60" height="30" fill="#fff"/><line x1="0" y1="15" x2="14" y2="15" stroke="'+c+'" stroke-width="3"/><line x1="46" y1="15" x2="60" y2="15" stroke="'+c+'" stroke-width="3"/><circle cx="30" cy="15" r="11" fill="none" stroke="'+c+'" stroke-width="3.5"/></svg>';
+  if(out.kind==='OUT') return '<svg width="60" height="30" viewBox="0 0 60 30"><rect class="wbg" x="0" y="0" width="60" height="30" fill="#fff"/><line x1="0" y1="15" x2="14" y2="15" stroke="'+c+'" stroke-width="4"/><line x1="46" y1="15" x2="60" y2="15" stroke="'+c+'" stroke-width="4"/><circle cx="30" cy="15" r="11" fill="none" stroke="'+c+'" stroke-width="5"/></svg>';
   const label={SET:'SET',RST:'RST'}[out.kind]||out.kind;
-  return '<svg width="64" height="30" viewBox="0 0 64 30"><rect class="wbg" x="0" y="0" width="64" height="30" fill="#fff"/><line x1="0" y1="15" x2="8" y2="15" stroke="'+c+'" stroke-width="3"/><line x1="56" y1="15" x2="64" y2="15" stroke="'+c+'" stroke-width="3"/><rect x="8" y="3" width="48" height="24" fill="none" stroke="'+c+'" stroke-width="3"/><text x="32" y="15" fill="'+c+'" font-size="11" font-weight="bold" text-anchor="middle">'+label+'</text></svg>';
+  return '<svg width="64" height="30" viewBox="0 0 64 30"><rect class="wbg" x="0" y="0" width="64" height="30" fill="#fff"/><line x1="0" y1="15" x2="8" y2="15" stroke="'+c+'" stroke-width="4"/><line x1="56" y1="15" x2="64" y2="15" stroke="'+c+'" stroke-width="4"/><rect x="8" y="3" width="48" height="24" fill="none" stroke="'+c+'" stroke-width="4"/><text x="32" y="15" fill="'+c+'" font-size="13" font-weight="bold" text-anchor="middle">'+label+'</text></svg>';
 }
 /* Kotak timer/counter IEC: pin IN (kiri) / Q (kanan), nama jenis + preset di tengah. */
 function gxBoxSVG(el){
@@ -705,12 +706,12 @@ function gxBoxSVG(el){
   const pt=isTimerKind(el.kind)?fmtTime(el.presetSec||5):'PV '+(el.pv||5);
   return '<svg width="96" height="30" viewBox="0 0 96 30">'
     +'<rect class="wbg" x="0" y="0" width="96" height="30" fill="#fff"/>'
-    +'<line x1="0" y1="15" x2="10" y2="15" stroke="'+c+'" stroke-width="3"/>'
-    +'<line x1="86" y1="15" x2="96" y2="15" stroke="'+c+'" stroke-width="3"/>'
-    +'<rect x="10" y="3" width="76" height="24" fill="none" stroke="'+c+'" stroke-width="3"/>'
+    +'<line x1="0" y1="15" x2="10" y2="15" stroke="'+c+'" stroke-width="4"/>'
+    +'<line x1="86" y1="15" x2="96" y2="15" stroke="'+c+'" stroke-width="4"/>'
+    +'<rect x="10" y="3" width="76" height="24" fill="none" stroke="'+c+'" stroke-width="4"/>'
     +'<text x="14" y="11" fill="'+c+'" font-size="9" text-anchor="middle">IN</text>'
     +'<text x="82" y="11" fill="'+c+'" font-size="9" text-anchor="middle">Q</text>'
-    +'<text x="48" y="14" fill="'+c+'" font-size="12" font-weight="bold" text-anchor="middle">'+el.kind+'</text>'
+    +'<text x="48" y="14" fill="'+c+'" font-size="13" font-weight="bold" text-anchor="middle">'+el.kind+'</text>'
     +'<text x="48" y="25" fill="'+c+'" font-size="10" text-anchor="middle">'+pt+'</text></svg>';
 }
 function elSVG(el){ return isBoxKind(el.kind)?gxBoxSVG(el):gxContactSVG(el.kind,false); }
