@@ -14,7 +14,7 @@
     --bad:#d33; --lamp-off:#dfe6ec; --amber-text:#b97d00; --note-bg:#e6f4f4;
   }
   /* Tema gelap (default — tema terang terlalu silau): panel gelap, teks terang.
-     Semua teks alamat (%I/%Q/%M, timer, PLC Tags, monitor) pakai var(--text) /
+     Semua teks alamat (I/Q/M, timer, PLC Tags, monitor) pakai var(--text) /
      var(--ink) yang di tema gelap jadi putih terang. */
   html[data-theme="dark"]{
     --bg:#0f172a; --panel:#1e293b; --panel2:#273449; --line:#3b4a61;
@@ -279,7 +279,7 @@
 <body>
 <header>
   <h1>PLC Trainer <span>— Siemens Style</span> <span class="online-badge" id="onlineBadge">● ONLINE</span></h1>
-  <p>Pengenalan PLC Siemens (TIA Portal / SIMATIC S7-1200, CPU 1214C): alamat %I · %Q · %M — contoh rangkaian pabrik dengan simulasi mesin bergerak dan editor ladder bebas (Networks).</p>
+  <p>Pengenalan PLC Siemens (TIA Portal / SIMATIC S7-1200, CPU 1214C): alamat I · Q · M — contoh rangkaian pabrik dengan simulasi mesin bergerak dan editor ladder bebas (Networks).</p>
 </header>
 <nav>
   <button data-tab="introductions" class="active">📖 Introductions</button>
@@ -304,7 +304,7 @@
     <ol>
       <li><b>Baca semua input</b> (tombol ditekan? sensor aktif?)</li>
       <li><b>Jalankan program</b> dari Network paling atas sampai bawah</li>
-      <li><b>Tulis output</b> (nyalakan/matikan %Q)</li>
+      <li><b>Tulis output</b> (nyalakan/matikan Q)</li>
       <li>Ulangi lagi dari langkah 1</li>
     </ol>
     <p>Di trainer ini, 1 scan = 100 ms supaya kamu bisa <i>melihat</i> prosesnya. PLC asli jauh lebih cepat (1–10 ms per scan).</p>
@@ -318,16 +318,16 @@
     <li>Skill ladder yang kamu pelajari di Mitsubishi kepakai di sini — bedanya cuma "bahasa alamat" dan bentuk timer/counter-nya.</li>
   </ul>
 
-  <h3>3. Alamat Siemens (%I / %Q / %M)</h3>
-  <div class="note"><b>Intinya:</b> alamat Siemens pakai format <b>byte.bit</b> — <code>%I0.0</code> artinya input byte 0 bit 0. Tanda <code>%</code> itu standar IEC, selalu ditulis di TIA Portal.</div>
+  <h3>3. Alamat Siemens (I / Q / M)</h3>
+  <div class="note"><b>Intinya:</b> alamat Siemens pakai format <b>byte.bit</b> — <code>I0.0</code> artinya input byte 0 bit 0. Aslinya di TIA Portal ditulis <code>%I0.0</code> (tanda % standar IEC), tapi di trainer ini % dihilangin dulu biar gampang dibaca — artinya sama.</div>
   <table>
     <tr><th>Alamat</th><th>Arti</th><th>Contoh</th><th>Keterangan</th></tr>
-    <tr><td><code>%I</code></td><td>Input</td><td><code>%I0.0, %I0.1…</code></td><td>Tombol, sensor, limit switch.</td></tr>
-    <tr><td><code>%Q</code></td><td>Output</td><td><code>%Q0.0, %Q0.1…</code></td><td>Motor (via kontaktor), lampu, solenoid.</td></tr>
-    <tr><td><code>%M</code></td><td>Memori</td><td><code>%M0.0, %M0.1…</code></td><td>Relay internal — "memori" di dalam PLC, dipakai untuk logika bantu.</td></tr>
+    <tr><td><code>I</code></td><td>Input</td><td><code>I0.0, I0.1…</code></td><td>Tombol, sensor, limit switch.</td></tr>
+    <tr><td><code>Q</code></td><td>Output</td><td><code>Q0.0, Q0.1…</code></td><td>Motor (via kontaktor), lampu, solenoid.</td></tr>
+    <tr><td><code>M</code></td><td>Memori</td><td><code>M0.0, M0.1…</code></td><td>Relay internal — "memori" di dalam PLC, dipakai untuk logika bantu.</td></tr>
   </table>
-  <div class="note">⚠️ <b>Penomoran Siemens itu desimal byte.bit:</b> bit per byte cuma 0–7 — habis <code>%I0.7</code> lanjut <code>%I1.0</code> (tidak ada %I0.8). Beda dari Mitsubishi yang oktal (habis X7 → X10).</div>
-  <p>Di trainer ini dipakai byte 0 saja: input <code>%I0.0</code>–<code>%I0.7</code>, output <code>%Q0.0</code>–<code>%Q0.7</code> — persis jangkauan X0–X7 / Y0–Y7 di trainer Mitsubishi, jadi semua rangkaian bisa dipetakan 1:1.</p>
+  <div class="note">⚠️ <b>Penomoran Siemens itu desimal byte.bit:</b> bit per byte cuma 0–7 — habis <code>I0.7</code> lanjut <code>I1.0</code> (tidak ada I0.8). Beda dari Mitsubishi yang oktal (habis X7 → X10).</div>
+  <p>Di trainer ini dipakai byte 0 saja: input <code>I0.0</code>–<code>I0.7</code>, output <code>Q0.0</code>–<code>Q0.7</code> — persis jangkauan X0–X7 / Y0–Y7 di trainer Mitsubishi, jadi semua rangkaian bisa dipetakan 1:1.</p>
 
   <h3>4. Network, bukan rung</h3>
   <div class="note"><b>Intinya:</b> satu Network = satu baris ladder = satu output (atau satu kotak timer/counter). Tiap Network punya header: nomor, judul, dan komentar satu baris — supaya orang lain gampang baca programmu.</div>
@@ -366,7 +366,7 @@
   <ul>
     <li><b>Seal-in (start-stop):</b> kontak output sendiri diparalel dengan tombol START → motor tetap jalan walau START dilepas. Kontak NC STOP memutus kuncinya. Ini rangkaian paling dasar di semua panel.</li>
     <li><b>Interlock:</b> kontak NC lawan dipasang di Network masing-masing → dua output tidak bisa ON bersamaan (mis. forward/reverse, star/delta).</li>
-    <li><b>STOP fail-safe:</b> tombol STOP di lapangan dikabel <b>NC</b> — input <code>%I0.1</code> = 1 saat tombol TIDAK ditekan, jadi kontak NC di program tetap dipakai. Motor berhenti saat tombol ditekan <b>DAN</b> saat kabel putus. Ini penting dan sering ditanya di wawancara.</li>
+    <li><b>STOP fail-safe:</b> tombol STOP di lapangan dikabel <b>NC</b> — input <code>I0.1</code> = 1 saat tombol TIDAK ditekan, jadi kontak NC di program tetap dipakai. Motor berhenti saat tombol ditekan <b>DAN</b> saat kabel putus. Ini penting dan sering ditanya di wawancara.</li>
     <li><b>Timer berantai:</b> kotak timer berikutnya mulai saat <code>.Q</code> timer sebelumnya nyala; timer terakhir me-reset yang pertama → siklus berputar (lampu lalu lintas, flasher).</li>
     <li><b>Counter + sensor:</b> tiap pulsa sensor menaikkan CV; kontak NC <code>"Counter_DB".Q</code> memutus seal-in saat target tercapai → berhenti otomatis (konveyor penghitung).</li>
   </ul>
@@ -374,26 +374,26 @@
   <h3>9. Mitsubishi → Siemens (kalau kamu sudah hafal Mitsubishi)</h3>
   <table>
     <tr><th>Fungsi</th><th>Mitsubishi</th><th>Siemens S7-1200</th></tr>
-    <tr><td>Input</td><td><code>X0–X7</code></td><td><code>%I0.0–%I0.7</code></td></tr>
-    <tr><td>Output</td><td><code>Y0–Y7</code></td><td><code>%Q0.0–%Q0.7</code></td></tr>
-    <tr><td>Relay internal</td><td><code>M0, M1…</code></td><td><code>%M0.0, %M0.1…</code></td></tr>
+    <tr><td>Input</td><td><code>X0–X7</code></td><td><code>I0.0–I0.7</code></td></tr>
+    <tr><td>Output</td><td><code>Y0–Y7</code></td><td><code>Q0.0–Q0.7</code></td></tr>
+    <tr><td>Relay internal</td><td><code>M0, M1…</code></td><td><code>M0.0, M0.1…</code></td></tr>
     <tr><td>Rung</td><td>Rung</td><td><b>Network</b> (ada judul + komentar)</td></tr>
     <tr><td>Timer</td><td>Coil <code>OUT T0 K30</code></td><td>Kotak <code>TON</code>, <code>PT = T#3s</code>, Instance DB</td></tr>
     <tr><td>Counter</td><td>Coil <code>C0 K5</code> + <code>RST</code></td><td>Kotak <code>CTU</code>, <code>PV = 5</code>, reset pin <code>R</code></td></tr>
-    <tr><td>Selalu ON (M8000)</td><td><code>M8000</code></td><td>Bit <code>%M0.7</code> "System_Run" yang di-SET, atau seal-in sekali jalan</td></tr>
+    <tr><td>Selalu ON (M8000)</td><td><code>M8000</code></td><td>Bit <code>M0.7</code> "System_Run" yang di-SET, atau seal-in sekali jalan</td></tr>
     <tr><td>Kedip 1 detik (M8013)</td><td><code>M8013</code></td><td>Clock memory bit 1 Hz, atau dua TON berantai</td></tr>
     <tr><td>Kabel nyala (monitor)</td><td>Biru = ON</td><td><b>Hijau = ON, biru = OFF</b> — jangan ketuker!</td></tr>
   </table>
 
   <h3>10. Yang belum ada di trainer ini</h3>
-  <p class="muted">Analog (<code>%IW</code>/<code>%QW</code>), Data Block global, instruksi perbandingan &amp; aritmetika (CMP/ADD/MOVE), SCL/STL, PID, High-Speed Counter, PROFINET/hardware config, PLCSIM. Yang ada sudah mencakup dasar yang paling sering ditanya di tes masuk kerja &amp; dipakai di panel sederhana.</p>
+  <p class="muted">Analog (<code>IW</code>/<code>QW</code>), Data Block global, instruksi perbandingan &amp; aritmetika (CMP/ADD/MOVE), SCL/STL, PID, High-Speed Counter, PROFINET/hardware config, PLCSIM. Yang ada sudah mencakup dasar yang paling sering ditanya di tes masuk kerja &amp; dipakai di panel sederhana.</p>
 
   <div class="note">Siap coba? Lanjut ke tab <b>🏭 Contoh Simulasi</b> — ada rangkaian konveyor, motor, lampu lalu lintas, tangki air, star-delta, dan lainnya yang mesinnya bergerak beneran. Tiap contoh bisa dibuka di <b>Mode Bebas</b> lewat tombol "Buka di Mode Bebas".</div>
 </section>
 <!-- ============ CONTOH & SIMULASI ============ -->
 <section id="tab-contoh" class="tab">
   <h2>🏭 Contoh Simulasi — Rangkaian Pabrik + Simulasi Mesin</h2>
-  <p class="muted">Pilih contoh, tekan <b>RUN</b>, lalu mainkan tombol inputnya. Ladder digambar gaya TIA Portal — kabel yang bertegangan berwarna <b class="hotword">hijau</b>, yang tidak bertegangan <b class="coldword">biru</b>. Mesin di bawah bergerak mengikuti output %Q, dan sensornya memberi input %I secara otomatis (tombol bergaris putus-putus).</p>
+  <p class="muted">Pilih contoh, tekan <b>RUN</b>, lalu mainkan tombol inputnya. Ladder digambar gaya TIA Portal — kabel yang bertegangan berwarna <b class="hotword">hijau</b>, yang tidak bertegangan <b class="coldword">biru</b>. Mesin di bawah bergerak mengikuti output Q, dan sensornya memberi input I secara otomatis (tombol bergaris putus-putus).</p>
 
   <div class="toolbar" id="exPicker"></div>
   <h3 id="exTitle" style="margin-top:6px"></h3>
@@ -407,8 +407,8 @@
   </div>
 
   <div class="io-panel">
-    <div class="io-box"><h4>INPUT %I — tombol (klik) &amp; sensor (otomatis)</h4><div class="io-grid" id="exInputs"></div></div>
-    <div class="io-box"><h4>OUTPUT %Q — lampu indikator</h4><div class="io-grid" id="exOutputs"></div></div>
+    <div class="io-box"><h4>INPUT I — tombol (klik) &amp; sensor (otomatis)</h4><div class="io-grid" id="exInputs"></div></div>
+    <div class="io-box"><h4>OUTPUT Q — lampu indikator</h4><div class="io-grid" id="exOutputs"></div></div>
   </div>
 
   <div class="machine" id="machine"></div>
@@ -422,7 +422,7 @@
 <!-- ============ MODE BEBAS ============ -->
 <section id="tab-bebas" class="tab">
   <h2>🛠️ Mode Bebas — Editor Ladder <span style="font-size:14px;color:var(--muted)">Main [OB1] — LAD</span></h2>
-  <p class="muted">Susun Network sendiri: kontak seri (AND), cabang OR (seluruh Network) atau cabang OR per-kontak lewat tombol “+ OR” di tiap kontak — cabangnya cuma sejajar kontak itu saja (mis. seal-in %Q0.0 sejajar %I0.0, STOP %I0.1 tetap seri sesudahnya), output OUT/SET/RST. Timer &amp; counter dipasang sebagai <b>kotak TON/TOF/TP/CTU</b> (gaya Siemens — kotak di tengah Network atau sebagai output Network) lewat tombol “⏱ + Timer Box” / “🔢 + Counter Box”, preset timer dalam detik (format <code>T#5s</code>). Kasih nama sendiri ke perangkat lewat “🏷️ PLC Tags” di bawah (mis. %I0.0 = Start_PB) — kode %I/%Q/%M tetap standar. Tekan <b>RUN</b> dan mainkan input %I0.0–%I0.7. Saat RUN, kabel yang bertegangan berwarna <b class="hotword">hijau</b>, yang tidak bertegangan <b class="coldword">biru</b>.</p>
+  <p class="muted">Susun Network sendiri: kontak seri (AND), cabang OR (seluruh Network) atau cabang OR per-kontak lewat tombol “+ OR” di tiap kontak — cabangnya cuma sejajar kontak itu saja (mis. seal-in Q0.0 sejajar I0.0, STOP I0.1 tetap seri sesudahnya), output OUT/SET/RST. Timer &amp; counter dipasang sebagai <b>kotak TON/TOF/TP/CTU</b> (gaya Siemens — kotak di tengah Network atau sebagai output Network) lewat tombol “⏱ + Timer Box” / “🔢 + Counter Box”, preset timer dalam detik (format <code>T#5s</code>). Kasih nama sendiri ke perangkat lewat “🏷️ PLC Tags” di bawah (mis. I0.0 = Start_PB) — kode I/Q/M tetap standar. Tekan <b>RUN</b> dan mainkan input I0.0–I0.7. Saat RUN, kabel yang bertegangan berwarna <b class="hotword">hijau</b>, yang tidak bertegangan <b class="coldword">biru</b>.</p>
   <div class="stickybar">
   <div class="toolbar">
     <button class="btn green" id="btnRun" onclick="toggleRun()">▶ RUN</button>
@@ -433,11 +433,11 @@
   </div>
   <div class="io-panel">
     <div class="io-box"><h4>INPUT — klik untuk ON/OFF</h4><div class="io-grid" id="inputPanel"></div></div>
-    <div class="io-box"><h4>OUTPUT — lampu indikator %Q</h4><div class="io-grid" id="outputPanel"></div></div>
+    <div class="io-box"><h4>OUTPUT — lampu indikator Q</h4><div class="io-grid" id="outputPanel"></div></div>
   </div>
   </div>
   <details class="labelbox" id="labelBox">
-    <summary>🏷️ PLC Tags — beri nama sendiri (mis. %I0.0 = Start_PB, %Q0.0 = Motor_Run)</summary>
+    <summary>🏷️ PLC Tags — beri nama sendiri (mis. I0.0 = Start_PB, Q0.0 = Motor_Run)</summary>
     <div class="labelgrid" id="labelGrid"></div>
   </details>
   <div class="gx"><div class="gx-title">Main [OB1] — Mode Bebas (Editor Ladder)</div><div class="gx-body" id="ladder"></div></div>
@@ -446,27 +446,27 @@
     <div class="simgrid">
       <div class="simcard" id="simQ0.0">
         <svg viewBox="0 0 120 90"><rect x="18" y="62" width="84" height="8" rx="2" fill="#33465c"/><circle cx="60" cy="40" r="26" fill="#222e3a" stroke="#8fa8bf" stroke-width="2"/><g class="rotor"><line x1="60" y1="18" x2="60" y2="62" stroke="#3ea6ff" stroke-width="3"/><line x1="38" y1="40" x2="82" y2="40" stroke="#3ea6ff" stroke-width="3"/><line x1="45" y1="25" x2="75" y2="55" stroke="#3ea6ff" stroke-width="3"/><line x1="75" y1="25" x2="45" y2="55" stroke="#3ea6ff" stroke-width="3"/></g><circle cx="60" cy="40" r="6" fill="#8fa8bf"/></svg>
-        <div class="simlabel">%Q0.0 — Motor</div><div class="simstate" id="simQ0.0s">OFF</div>
+        <div class="simlabel">Q0.0 — Motor</div><div class="simstate" id="simQ0.0s">OFF</div>
       </div>
       <div class="simcard" id="simQ0.1">
         <svg viewBox="0 0 120 90"><rect x="18" y="62" width="84" height="8" rx="2" fill="#33465c"/><circle cx="60" cy="40" r="26" fill="#222e3a" stroke="#8fa8bf" stroke-width="2"/><g class="rotor"><line x1="60" y1="18" x2="60" y2="62" stroke="#3ea6ff" stroke-width="3"/><line x1="38" y1="40" x2="82" y2="40" stroke="#3ea6ff" stroke-width="3"/><line x1="45" y1="25" x2="75" y2="55" stroke="#3ea6ff" stroke-width="3"/><line x1="75" y1="25" x2="45" y2="55" stroke="#3ea6ff" stroke-width="3"/></g><circle cx="60" cy="40" r="6" fill="#8fa8bf"/></svg>
-        <div class="simlabel">%Q0.1 — Motor</div><div class="simstate" id="simQ0.1s">OFF</div>
+        <div class="simlabel">Q0.1 — Motor</div><div class="simstate" id="simQ0.1s">OFF</div>
       </div>
       <div class="simcard" id="simQ0.2">
         <svg viewBox="0 0 120 90"><rect x="18" y="62" width="84" height="8" rx="2" fill="#33465c"/><circle cx="60" cy="40" r="26" fill="#222e3a" stroke="#8fa8bf" stroke-width="2"/><g class="rotor"><line x1="60" y1="18" x2="60" y2="62" stroke="#3ea6ff" stroke-width="3"/><line x1="38" y1="40" x2="82" y2="40" stroke="#3ea6ff" stroke-width="3"/><line x1="45" y1="25" x2="75" y2="55" stroke="#3ea6ff" stroke-width="3"/><line x1="75" y1="25" x2="45" y2="55" stroke="#3ea6ff" stroke-width="3"/></g><circle cx="60" cy="40" r="6" fill="#8fa8bf"/></svg>
-        <div class="simlabel">%Q0.2 — Motor</div><div class="simstate" id="simQ0.2s">OFF</div>
+        <div class="simlabel">Q0.2 — Motor</div><div class="simstate" id="simQ0.2s">OFF</div>
       </div>
       <div class="simcard" id="simQ0.4">
         <svg viewBox="0 0 120 90"><line x1="60" y1="8" x2="60" y2="26" stroke="#8fa8bf" stroke-width="3"/><circle class="bulb" cx="60" cy="48" r="20" fill="#2a3644" stroke="#8fa8bf" stroke-width="2"/><rect x="52" y="24" width="16" height="8" rx="2" fill="#8fa8bf"/></svg>
-        <div class="simlabel">%Q0.4 — Lampu</div><div class="simstate" id="simQ0.4s">OFF</div>
+        <div class="simlabel">Q0.4 — Lampu</div><div class="simstate" id="simQ0.4s">OFF</div>
       </div>
       <div class="simcard" id="simQ0.5">
         <svg viewBox="0 0 120 90"><line x1="60" y1="8" x2="60" y2="26" stroke="#8fa8bf" stroke-width="3"/><circle class="bulb" cx="60" cy="48" r="20" fill="#2a3644" stroke="#8fa8bf" stroke-width="2"/><rect x="52" y="24" width="16" height="8" rx="2" fill="#8fa8bf"/></svg>
-        <div class="simlabel">%Q0.5 — Lampu</div><div class="simstate" id="simQ0.5s">OFF</div>
+        <div class="simlabel">Q0.5 — Lampu</div><div class="simstate" id="simQ0.5s">OFF</div>
       </div>
       <div class="simcard" id="simQ0.6">
         <svg viewBox="0 0 120 90"><g class="boxmove"><rect x="14" y="26" width="18" height="18" rx="2" fill="#ffb020" stroke="#8a5f00" stroke-width="1.5"/></g><rect x="8" y="46" width="104" height="10" rx="5" fill="#222e3a" stroke="#8fa8bf" stroke-width="2"/><line class="beltline" x1="12" y1="51" x2="108" y2="51" stroke="#3ea6ff" stroke-width="3"/><g class="roller"><circle cx="24" cy="68" r="8" fill="#222e3a" stroke="#8fa8bf" stroke-width="2"/><line x1="24" y1="61" x2="24" y2="75" stroke="#8fa8bf" stroke-width="2"/></g><g class="roller"><circle cx="60" cy="68" r="8" fill="#222e3a" stroke="#8fa8bf" stroke-width="2"/><line x1="60" y1="61" x2="60" y2="75" stroke="#8fa8bf" stroke-width="2"/></g><g class="roller"><circle cx="96" cy="68" r="8" fill="#222e3a" stroke="#8fa8bf" stroke-width="2"/><line x1="96" y1="61" x2="96" y2="75" stroke="#8fa8bf" stroke-width="2"/></g></svg>
-        <div class="simlabel">%Q0.6 — Konveyor</div><div class="simstate" id="simQ0.6s">OFF</div>
+        <div class="simlabel">Q0.6 — Konveyor</div><div class="simstate" id="simQ0.6s">OFF</div>
       </div>
     </div>
   </div>
@@ -475,7 +475,7 @@
 </section>
 
 </main>
-<footer>PLC Trainer — Siemens Style · TIA Portal / SIMATIC S7-1200 (CPU 1214C) · alamat %I/%Q/%M, timer TON/TOF/TP &amp; counter CTU, scan 100 ms · bukan software resmi Siemens</footer>
+<footer>PLC Trainer — Siemens Style · TIA Portal / SIMATIC S7-1200 (CPU 1214C) · alamat I/Q/M, timer TON/TOF/TP &amp; counter CTU, scan 100 ms · bukan software resmi Siemens</footer>
 
 <script>
 /* ================= ENGINE ================= */
@@ -486,11 +486,11 @@ const T_DEVS=['T0','T1','T2','T3'];
 const C_DEVS=['C0','C1','C2','C3'];
 const CONTACT_DEVS=[...I_DEVS,...Q_DEVS,...M_DEVS,...T_DEVS,...C_DEVS];
 const COIL_DEVS=[...Q_DEVS,...M_DEVS];
-/* Tampilan alamat ala TIA Portal: %I0.0 / %Q0.0 / %M0.0; kontak timer/counter
+/* Tampilan alamat ala TIA Portal: I0.0 / Q0.0 / M0.0; kontak timer/counter
    dibaca sebagai bit .Q dari Instance DB-nya (T0.Q / C0.Q). */
 function fmtDev(dev){
   if(!dev) return '';
-  if(dev[0]==='I'||dev[0]==='Q'||dev[0]==='M') return '%'+dev;
+  if(dev[0]==='I'||dev[0]==='Q'||dev[0]==='M') return dev;
   if(dev[0]==='T'||dev[0]==='C') return dev+'.Q';
   return dev;
 }
@@ -513,7 +513,7 @@ function applyTheme(t){
 function toggleTheme(){ applyTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark'); }
 
 /* ================= PLC TAGS (device comments, Mode Bebas) ================= */
-/* Kode alamat tetap standar (%I0.0, %Q0.0, ...); label cuma nama tag tampilan
+/* Kode alamat tetap standar (I0.0, Q0.0, ...); label cuma nama tag tampilan
    (nama di atas simbol, alamat absolut di bawah — gaya TIA Portal).
    Disimpan di localStorage. */
 const LABEL_KEY='siemensTrainerTagsV1';
@@ -588,7 +588,7 @@ function branchCond(st,br,inputs){
 }
 /* ---- Cabang OR per-kontak ----
    el.or = array kontak paralel yang hanya membungkus kontak ini saja
-   (mis. seal-in %Q0.0 sejajar %I0.0). Satu posisi seri = grup: kontak itu
+   (mis. seal-in Q0.0 sejajar I0.0). Satu posisi seri = grup: kontak itu
    sendiri OR cabang-cabangnya; network = AND dari grup-grup. Cabang OR
    whole-network (rung.branches) tetap jalan seperti biasa. */
 function elSelfPow(st,el,inputs){
@@ -781,8 +781,8 @@ const EXAMPLES={
   konveyor:{
     name:'🏭 Konveyor + Counter',
     title:'Konveyor Penghitung Produk',
-    desc:'Tekan <b>%I0.0 (Start_PB)</b> → konveyor <b>%Q0.0</b> jalan, kotak bergerak. Sensor <b>%I0.2</b> menghitung tiap kotak yang lewat (counter <code>CTU</code> PV=5, Instance DB <code>"Batch_Counter_DB"</code>). Setelah 5 kotak, konveyor berhenti sendiri dan lampu <b>%Q0.1</b> nyala. <b>%I0.1</b> = STOP darurat, <b>%I0.3</b> = reset hitungan (pin R).',
-    how:'<b>Cara kerja — ceritanya gini:</b><br>1) Tekan <b>Start_PB (%I0.0)</b> sebentar → motor <b>%Q0.0</b> jalan dan <b>mengunci sendiri</b> (seal-in), jadi tetap jalan walau tombol dilepas.<br>2) Tiap kotak lewat, sensor <b>%I0.2</b> ngasih pulsa → counter <b>CTU</b> nambah 1 (CV).<br>3) Hitungan sampai <b>5</b> → kontak <code>"Batch_Counter_DB".Q</code> memutus motor, konveyor berhenti sendiri, lampu selesai <b>%Q0.1</b> nyala.<br>4) Mau ulang? Tekan <b>Reset_PB (%I0.3)</b> buat nol-kan hitungan (pin R). <b>Stop_PB (%I0.1)</b> = berhenti darurat kapan aja.',
+    desc:'Tekan <b>I0.0 (Start_PB)</b> → konveyor <b>Q0.0</b> jalan, kotak bergerak. Sensor <b>I0.2</b> menghitung tiap kotak yang lewat (counter <code>CTU</code> PV=5, Instance DB <code>"Batch_Counter_DB"</code>). Setelah 5 kotak, konveyor berhenti sendiri dan lampu <b>Q0.1</b> nyala. <b>I0.1</b> = STOP darurat, <b>I0.3</b> = reset hitungan (pin R).',
+    how:'<b>Cara kerja — ceritanya gini:</b><br>1) Tekan <b>Start_PB (I0.0)</b> sebentar → motor <b>Q0.0</b> jalan dan <b>mengunci sendiri</b> (seal-in), jadi tetap jalan walau tombol dilepas.<br>2) Tiap kotak lewat, sensor <b>I0.2</b> ngasih pulsa → counter <b>CTU</b> nambah 1 (CV).<br>3) Hitungan sampai <b>5</b> → kontak <code>"Batch_Counter_DB".Q</code> memutus motor, konveyor berhenti sendiri, lampu selesai <b>Q0.1</b> nyala.<br>4) Mau ulang? Tekan <b>Reset_PB (I0.3)</b> buat nol-kan hitungan (pin R). <b>Stop_PB (I0.1)</b> = berhenti darurat kapan aja.',
     sensors:['I0.2'],
     sensorLabels:{'I0.2':'sensor kotak'},
     inputLabels:{'I0.0':'Start_PB','I0.1':'Stop_PB','I0.3':'Reset_PB'},
@@ -793,21 +793,21 @@ const EXAMPLES={
       {title:'Lampu Selesai',comment:'Counter.Q nyala setelah 5 kotak',branches:[[{kind:'NO',dev:'C0'}]], outs:[{kind:'OUT',dev:'Q0.1'}]}
     ],
     guide:[
-      {t:'Tekan tombol Start_PB (%I0.0). Konveyor %Q0.0 mulai jalan dan kotak-kotak mulai bergerak.', set:{'I0.0':true}, scans:1},
-      {t:'Lepaskan Start_PB (%I0.0 OFF). Konveyor tetap jalan — ini namanya seal-in: kontak %Q0.0 mengunci dirinya sendiri.', set:{'I0.0':false}, scans:10},
-      {t:'Amati sensor %I0.2: tiap kotak yang lewat dihitung counter CTU. Kita jalankan sampai beberapa kotak terhitung.', set:{}, scans:80},
-      {t:'Tunggu sampai 5 kotak terhitung. Konveyor berhenti sendiri (kontak NC Counter.Q memutus) dan lampu %Q0.1 nyala.', set:{}, scans:120},
-      {t:'Tekan Reset_PB (%I0.3) untuk mengosongkan counter. Lampu %Q0.1 mati, siap mulai lagi.', set:{'I0.3':true}, scans:1},
-      {t:'Lepaskan Reset_PB. Selesai! Coba sendiri pakai tombol RUN dan tombol %I0.0/%I0.1/%I0.3.', set:{'I0.3':false}, scans:1}
+      {t:'Tekan tombol Start_PB (I0.0). Konveyor Q0.0 mulai jalan dan kotak-kotak mulai bergerak.', set:{'I0.0':true}, scans:1},
+      {t:'Lepaskan Start_PB (I0.0 OFF). Konveyor tetap jalan — ini namanya seal-in: kontak Q0.0 mengunci dirinya sendiri.', set:{'I0.0':false}, scans:10},
+      {t:'Amati sensor I0.2: tiap kotak yang lewat dihitung counter CTU. Kita jalankan sampai beberapa kotak terhitung.', set:{}, scans:80},
+      {t:'Tunggu sampai 5 kotak terhitung. Konveyor berhenti sendiri (kontak NC Counter.Q memutus) dan lampu Q0.1 nyala.', set:{}, scans:120},
+      {t:'Tekan Reset_PB (I0.3) untuk mengosongkan counter. Lampu Q0.1 mati, siap mulai lagi.', set:{'I0.3':true}, scans:1},
+      {t:'Lepaskan Reset_PB. Selesai! Coba sendiri pakai tombol RUN dan tombol I0.0/I0.1/I0.3.', set:{'I0.3':false}, scans:1}
     ],
-    devices:[['%I0.0','Tombol Start_PB — ditekan sebentar, konveyor mulai jalan dan mengunci sendiri (seal-in).'],['%I0.1','Tombol Stop_PB darurat — kontak NC, sekali tekan konveyor langsung berhenti.'],['%I0.2','Sensor kotak (otomatis dari mesin) — tiap kotak lewat, sensor ini ON sebentar dan counter bertambah.'],['%I0.3','Tombol Reset_PB — masuk pin R kotak CTU, mengosongkan hitungan counter ke 0.'],['%Q0.0','Motor konveyor — ON = belt jalan, kotak bergerak.'],['%Q0.1','Lampu selesai — nyala setelah 5 kotak terhitung.'],['"Batch_Counter_DB"','Instance DB kotak CTU — menghitung pulsa sensor %I0.2 sampai PV=5, lalu kontak .Q-nya memutus motor.']],
+    devices:[['I0.0','Tombol Start_PB — ditekan sebentar, konveyor mulai jalan dan mengunci sendiri (seal-in).'],['I0.1','Tombol Stop_PB darurat — kontak NC, sekali tekan konveyor langsung berhenti.'],['I0.2','Sensor kotak (otomatis dari mesin) — tiap kotak lewat, sensor ini ON sebentar dan counter bertambah.'],['I0.3','Tombol Reset_PB — masuk pin R kotak CTU, mengosongkan hitungan counter ke 0.'],['Q0.0','Motor konveyor — ON = belt jalan, kotak bergerak.'],['Q0.1','Lampu selesai — nyala setelah 5 kotak terhitung.'],['"Batch_Counter_DB"','Instance DB kotak CTU — menghitung pulsa sensor I0.2 sampai PV=5, lalu kontak .Q-nya memutus motor.']],
     machine:{type:'conveyor'}
   },
   motor:{
     name:'⚙️ Motor Start-Stop',
     title:'Motor Start–Stop (Seal-In)',
-    desc:'Tekan <b>%I0.0 (Start_PB)</b> sebentar → motor <b>%Q0.0</b> berputar dan tetap berputar walau tombol dilepas. Tekan <b>%I0.1 (Stop_PB)</b> → motor berhenti. Ini rangkaian paling dasar di semua panel industri.',
-    how:'<b>Cara kerja — ceritanya gini:</b><br>Tekan <b>Start_PB (%I0.0)</b> sebentar → motor <b>%Q0.0</b> nyala. Kuncinya: kontak <b>%Q0.0</b> sendiri yang bikin dia tetap nyala walau tombol dilepas — kayak tombol yang dilakban biar kepencet terus (ini namanya <b>seal-in</b>).<br>Tekan <b>Stop_PB (%I0.1)</b> → lakbannya lepas, motor mati. Ini pola start-stop paling dasar di semua mesin.',
+    desc:'Tekan <b>I0.0 (Start_PB)</b> sebentar → motor <b>Q0.0</b> berputar dan tetap berputar walau tombol dilepas. Tekan <b>I0.1 (Stop_PB)</b> → motor berhenti. Ini rangkaian paling dasar di semua panel industri.',
+    how:'<b>Cara kerja — ceritanya gini:</b><br>Tekan <b>Start_PB (I0.0)</b> sebentar → motor <b>Q0.0</b> nyala. Kuncinya: kontak <b>Q0.0</b> sendiri yang bikin dia tetap nyala walau tombol dilepas — kayak tombol yang dilakban biar kepencet terus (ini namanya <b>seal-in</b>).<br>Tekan <b>Stop_PB (I0.1)</b> → lakbannya lepas, motor mati. Ini pola start-stop paling dasar di semua mesin.',
     sensors:[],
     inputLabels:{'I0.0':'Start_PB','I0.1':'Stop_PB'},
     names:{'I0.0':'Start_PB','I0.1':'Stop_PB','Q0.0':'Motor_Run'},
@@ -815,18 +815,18 @@ const EXAMPLES={
       {title:'Motor Start-Stop',comment:'Seal-in klasik: (START OR Motor_Run) AND NOT STOP',branches:[[{kind:'NO',dev:'I0.0'},{kind:'NC',dev:'I0.1'}],[{kind:'NO',dev:'Q0.0'},{kind:'NC',dev:'I0.1'}]], outs:[{kind:'OUT',dev:'Q0.0'}]}
     ],
     guide:[
-      {t:'Tekan Start_PB (%I0.0) sebentar. Motor %Q0.0 langsung berputar.', set:{'I0.0':true}, scans:1},
-      {t:'Lepaskan Start_PB. Motor tetap berputar karena kontak %Q0.0 mengunci rangkaian (seal-in).', set:{'I0.0':false}, scans:15},
-      {t:'Tekan Stop_PB (%I0.1). Kontak NC %I0.1 memutus kunci, motor berhenti.', set:{'I0.1':true}, scans:1},
+      {t:'Tekan Start_PB (I0.0) sebentar. Motor Q0.0 langsung berputar.', set:{'I0.0':true}, scans:1},
+      {t:'Lepaskan Start_PB. Motor tetap berputar karena kontak Q0.0 mengunci rangkaian (seal-in).', set:{'I0.0':false}, scans:15},
+      {t:'Tekan Stop_PB (I0.1). Kontak NC I0.1 memutus kunci, motor berhenti.', set:{'I0.1':true}, scans:1},
       {t:'Lepaskan Stop_PB. Motor tetap diam — harus tekan Start_PB lagi untuk jalan. Selesai!', set:{'I0.1':false}, scans:5}
     ],
-    devices:[['%I0.0','Tombol Start_PB — ditekan sebentar saja.'],['%I0.1','Tombol Stop_PB — kontak NC, memutus kunci motor.'],['%Q0.0','Motor (kontaktor) — tetap ON walau %I0.0 dilepas, karena kontak %Q0.0 sendiri yang mengunci (seal-in).']],
+    devices:[['I0.0','Tombol Start_PB — ditekan sebentar saja.'],['I0.1','Tombol Stop_PB — kontak NC, memutus kunci motor.'],['Q0.0','Motor (kontaktor) — tetap ON walau I0.0 dilepas, karena kontak Q0.0 sendiri yang mengunci (seal-in).']],
     machine:{type:'motor'}
   },
   lalin:{
     name:'🚦 Lampu Lalu Lintas',
     title:'Lampu Lalu Lintas (Timer Berantai)',
-    desc:'Tekan <b>%I0.0</b> → lampu berputar terus: <b>hijau %Q0.0</b> 5 detik → <b>kuning %Q0.1</b> 2 detik → <b>merah %Q0.2</b> 5 detik → ulang. <b>%I0.1</b> menghentikan. Tiga kotak <code>TON</code> (<code>T#5s</code>, <code>T#2s</code>, <code>T#5s</code>) dirantai berurutan.',
+    desc:'Tekan <b>I0.0</b> → lampu berputar terus: <b>hijau Q0.0</b> 5 detik → <b>kuning Q0.1</b> 2 detik → <b>merah Q0.2</b> 5 detik → ulang. <b>I0.1</b> menghentikan. Tiga kotak <code>TON</code> (<code>T#5s</code>, <code>T#2s</code>, <code>T#5s</code>) dirantai berurutan.',
     how:'<b>Cara kerja — bayangin estafet 3 fase:</b><br>🟢 <b>HIJAU 5 detik</b> → 🟡 <b>KUNING 2 detik</b> → 🔴 <b>MERAH 5 detik</b> → balik lagi ke hijau.<br>Timer-nya 3 kotak TON, satu per fase: <b>Green_Timer_DB</b> ngitung fase hijau, <b>Yellow_Timer_DB</b> fase kuning, <b>Red_Timer_DB</b> fase merah. Hijau selesai → dia membangunkan timer kuning. Kuning selesai → membangunkan timer merah. Merah selesai → kontak NC-nya memutus timer hijau, hijau reset, lampu hijau nyala lagi.<br>Lampu nyala <b>selama timernya belum selesai</b> — makanya kontaknya NC (kontak NC = nyambung, tapi mutus kalau device-nya ON).<br><b>Timeline:</b> detik 0–5 hijau, 5–7 kuning, 7–12 merah, ulang.',
     sensors:[],
     inputLabels:{'I0.0':'Start_PB','I0.1':'Stop_PB'},
@@ -841,21 +841,21 @@ const EXAMPLES={
       {title:'Lampu Merah',comment:'Nyala setelah timer kuning selesai',branches:[[{kind:'NO',dev:'T1'}]], outs:[{kind:'OUT',dev:'Q0.2'}]}
     ],
     guide:[
-      {t:'Tekan Start_PB (%I0.0). Relay %M0.0 mengunci dan lampu HIJAU (%Q0.0) nyala. Timer TON hijau mulai menghitung 5 detik.', set:{'I0.0':true}, scans:1},
+      {t:'Tekan Start_PB (I0.0). Relay M0.0 mengunci dan lampu HIJAU (Q0.0) nyala. Timer TON hijau mulai menghitung 5 detik.', set:{'I0.0':true}, scans:1},
       {t:'Lepaskan Start_PB — sistem tetap jalan. Kita tunggu fase hijau selesai (T#5s).', set:{'I0.0':false}, scans:55},
-      {t:'Sekarang lampu KUNING (%Q0.1) nyala selama 2 detik (T#2s). Tunggu sampai selesai…', set:{}, scans:25},
-      {t:'Lampu MERAH (%Q0.2) nyala 5 detik (T#5s). Setelah itu siklus berputar lagi ke hijau.', set:{}, scans:55},
-      {t:'Tekan Stop_PB (%I0.1) untuk mematikan sistem. Semua lampu padam.', set:{'I0.1':true}, scans:1},
+      {t:'Sekarang lampu KUNING (Q0.1) nyala selama 2 detik (T#2s). Tunggu sampai selesai…', set:{}, scans:25},
+      {t:'Lampu MERAH (Q0.2) nyala 5 detik (T#5s). Setelah itu siklus berputar lagi ke hijau.', set:{}, scans:55},
+      {t:'Tekan Stop_PB (I0.1) untuk mematikan sistem. Semua lampu padam.', set:{'I0.1':true}, scans:1},
       {t:'Lepaskan Stop_PB. Selesai! Coba jalankan lagi pakai tombol RUN.', set:{'I0.1':false}, scans:1}
     ],
-    devices:[['%I0.0','Tombol Start_PB — menyalakan sistem lampu.'],['%I0.1','Tombol Stop_PB — mematikan sistem.'],['%M0.0','Relay "System_Run" — mengunci ON selama lampu beroperasi.'],['"Green_Timer_DB"','Kotak TON T#5s — fase lampu hijau.'],['"Yellow_Timer_DB"','Kotak TON T#2s — fase lampu kuning.'],['"Red_Timer_DB"','Kotak TON T#5s — fase lampu merah, lalu me-reset timer hijau supaya siklus berputar.'],['%Q0.0','Lampu HIJAU.'],['%Q0.1','Lampu KUNING.'],['%Q0.2','Lampu MERAH.']],
+    devices:[['I0.0','Tombol Start_PB — menyalakan sistem lampu.'],['I0.1','Tombol Stop_PB — mematikan sistem.'],['M0.0','Relay "System_Run" — mengunci ON selama lampu beroperasi.'],['"Green_Timer_DB"','Kotak TON T#5s — fase lampu hijau.'],['"Yellow_Timer_DB"','Kotak TON T#2s — fase lampu kuning.'],['"Red_Timer_DB"','Kotak TON T#5s — fase lampu merah, lalu me-reset timer hijau supaya siklus berputar.'],['Q0.0','Lampu HIJAU.'],['Q0.1','Lampu KUNING.'],['Q0.2','Lampu MERAH.']],
     machine:{type:'traffic'}
   },
   tangki:{
     name:'🛢️ Tangki Air Otomatis',
     title:'Pengisian Tangki Otomatis (Level Sensor)',
-    desc:'Tekan <b>%I0.0</b> → pompa <b>%Q0.0</b> mengisi tangki. Saat air mencapai sensor level atas <b>%I0.1</b> (otomatis), pompa berhenti dan lampu <b>%Q0.2</b> nyala. Tahan <b>%I0.3</b> untuk membuka katup buang <b>%Q0.1</b> (air turun). Sensor level bawah <b>%I0.2</b> aktif saat tangki hampir kosong.',
-    how:'<b>Cara kerja — ceritanya gini:</b><br>Tekan <b>Fill_PB (%I0.0)</b> → pompa <b>%Q0.0</b> ngisi tangki, relay <b>%M0.0</b> mengunci biar pompa jalan terus.<br>Air naik sampai sensor atas <b>%I0.1</b> → %M0.0 putus, pompa <b>berhenti sendiri</b>, lampu penuh <b>%Q0.2</b> nyala.<br>Mau kuras? Tahan <b>Drain_PB (%I0.3)</b> → katup <b>%Q0.1</b> kebuka, air turun. Sensor bawah <b>%I0.2</b> = penanda tangki hampir kosong.',
+    desc:'Tekan <b>I0.0</b> → pompa <b>Q0.0</b> mengisi tangki. Saat air mencapai sensor level atas <b>I0.1</b> (otomatis), pompa berhenti dan lampu <b>Q0.2</b> nyala. Tahan <b>I0.3</b> untuk membuka katup buang <b>Q0.1</b> (air turun). Sensor level bawah <b>I0.2</b> aktif saat tangki hampir kosong.',
+    how:'<b>Cara kerja — ceritanya gini:</b><br>Tekan <b>Fill_PB (I0.0)</b> → pompa <b>Q0.0</b> ngisi tangki, relay <b>M0.0</b> mengunci biar pompa jalan terus.<br>Air naik sampai sensor atas <b>I0.1</b> → M0.0 putus, pompa <b>berhenti sendiri</b>, lampu penuh <b>Q0.2</b> nyala.<br>Mau kuras? Tahan <b>Drain_PB (I0.3)</b> → katup <b>Q0.1</b> kebuka, air turun. Sensor bawah <b>I0.2</b> = penanda tangki hampir kosong.',
     sensors:['I0.1','I0.2'],
     sensorLabels:{'I0.1':'level atas','I0.2':'level bawah'},
     inputLabels:{'I0.0':'Fill_PB','I0.3':'Drain_PB'},
@@ -867,20 +867,20 @@ const EXAMPLES={
       {title:'Katup Buang',comment:'Terbuka selama Drain_PB ditahan',branches:[[{kind:'NO',dev:'I0.3'}]], outs:[{kind:'OUT',dev:'Q0.1'}]}
     ],
     guide:[
-      {t:'Tekan Fill_PB (%I0.0). Relay %M0.0 mengunci, pompa %Q0.0 menyala, air mulai naik.', set:{'I0.0':true}, scans:1},
-      {t:'Lepaskan %I0.0. Pompa tetap jalan (seal-in %M0.0) dan level air terus naik.', set:{'I0.0':false}, scans:20},
-      {t:'Tunggu sampai air mencapai sensor level atas %I0.1 (88%). Pompa berhenti sendiri dan lampu %Q0.2 nyala.', set:{}, scans:40},
-      {t:'Sekarang tekan Drain_PB (%I0.3) untuk membuka katup %Q0.1. Air mulai turun.', set:{'I0.3':true}, scans:15},
+      {t:'Tekan Fill_PB (I0.0). Relay M0.0 mengunci, pompa Q0.0 menyala, air mulai naik.', set:{'I0.0':true}, scans:1},
+      {t:'Lepaskan I0.0. Pompa tetap jalan (seal-in M0.0) dan level air terus naik.', set:{'I0.0':false}, scans:20},
+      {t:'Tunggu sampai air mencapai sensor level atas I0.1 (88%). Pompa berhenti sendiri dan lampu Q0.2 nyala.', set:{}, scans:40},
+      {t:'Sekarang tekan Drain_PB (I0.3) untuk membuka katup Q0.1. Air mulai turun.', set:{'I0.3':true}, scans:15},
       {t:'Lepaskan Drain_PB. Katup menutup, air berhenti turun. Selesai!', set:{'I0.3':false}, scans:1}
     ],
-    devices:[['%I0.0','Tombol Fill_PB — mulai mengisi tangki.'],['%I0.1','Sensor level ATAS (otomatis) — air penuh, pompa berhenti sendiri.'],['%I0.2','Sensor level BAWAH (otomatis) — aktif saat tangki hampir kosong.'],['%I0.3','Tombol Drain_PB — ditahan untuk membuka katup buang.'],['%M0.0','Relay "Fill_Mode" — mengunci sampai sensor atas memutusnya.'],['%Q0.0','Pompa pengisi.'],['%Q0.1','Katup buang — terbuka selama %I0.3 ditahan.'],['%Q0.2','Lampu "penuh" — nyala saat air mencapai sensor atas.']],
+    devices:[['I0.0','Tombol Fill_PB — mulai mengisi tangki.'],['I0.1','Sensor level ATAS (otomatis) — air penuh, pompa berhenti sendiri.'],['I0.2','Sensor level BAWAH (otomatis) — aktif saat tangki hampir kosong.'],['I0.3','Tombol Drain_PB — ditahan untuk membuka katup buang.'],['M0.0','Relay "Fill_Mode" — mengunci sampai sensor atas memutusnya.'],['Q0.0','Pompa pengisi.'],['Q0.1','Katup buang — terbuka selama I0.3 ditahan.'],['Q0.2','Lampu "penuh" — nyala saat air mencapai sensor atas.']],
     machine:{type:'tank'}
   },
   stardelta:{
     name:'⭐ Star-Delta Starter',
     title:'Star-Delta Starter (Motor 3 Fasa)',
-    desc:'Tekan <b>%I0.0 (Start_PB)</b> → motor start pelan dengan sambungan <b>STAR</b> (%Q0.0 KM1 utama + %Q0.1 KM3 star). Setelah 5 detik (kotak <code>TON T#5s</code>), sambungan pindah ke <b>DELTA</b> (%Q0.2 KM2) dan motor full speed. <b>%I0.1</b> = STOP. Ini rangkaian <b>wajib</b> di tes praktik motor 3 fasa, dipakai di pompa &amp; kompresor besar.',
-    how:'<b>Cara kerja — kenapa 2 tahap?</b> Motor besar gak boleh langsung full speed, arus start-nya kegedean (bisa bikin listrik anjlok).<br>1) Tekan <b>Start_PB</b> → <b>KM1 (%Q0.0)</b> + <b>KM3 STAR (%Q0.1)</b> nyala → motor start <b>pelan</b>, arus kecil.<br>2) Kotak <b>TON</b> ngitung <b>5 detik</b>.<br>3) Habis itu KM3 mati, <b>KM2 DELTA (%Q0.2)</b> nyala → motor <b>full speed</b>. KM1 tetap nyala terus dari awal sampai STOP.',
+    desc:'Tekan <b>I0.0 (Start_PB)</b> → motor start pelan dengan sambungan <b>STAR</b> (Q0.0 KM1 utama + Q0.1 KM3 star). Setelah 5 detik (kotak <code>TON T#5s</code>), sambungan pindah ke <b>DELTA</b> (Q0.2 KM2) dan motor full speed. <b>I0.1</b> = STOP. Ini rangkaian <b>wajib</b> di tes praktik motor 3 fasa, dipakai di pompa &amp; kompresor besar.',
+    how:'<b>Cara kerja — kenapa 2 tahap?</b> Motor besar gak boleh langsung full speed, arus start-nya kegedean (bisa bikin listrik anjlok).<br>1) Tekan <b>Start_PB</b> → <b>KM1 (Q0.0)</b> + <b>KM3 STAR (Q0.1)</b> nyala → motor start <b>pelan</b>, arus kecil.<br>2) Kotak <b>TON</b> ngitung <b>5 detik</b>.<br>3) Habis itu KM3 mati, <b>KM2 DELTA (Q0.2)</b> nyala → motor <b>full speed</b>. KM1 tetap nyala terus dari awal sampai STOP.',
     sensors:[],
     inputLabels:{'I0.0':'Start_PB','I0.1':'Stop_PB'},
     names:{'I0.0':'Start_PB','I0.1':'Stop_PB','M0.0':'System_Run',T0:'StarDelta_Timer','Q0.0':'Main','Q0.1':'Star','Q0.2':'Delta'},
@@ -892,20 +892,20 @@ const EXAMPLES={
       {title:'Kontaktor Delta',comment:'KM2 DELTA ON setelah timer selesai',branches:[[{kind:'NO',dev:'M0.0'},{kind:'NO',dev:'T0'}]], outs:[{kind:'OUT',dev:'Q0.2'}]}
     ],
     guide:[
-      {t:'Tekan Start_PB (%I0.0). Kontaktor utama KM1 (%Q0.0) dan KM3 STAR (%Q0.1) masuk — motor start pelan dengan sambungan bintang.', set:{'I0.0':true}, scans:1},
-      {t:'Lepaskan Start_PB. Sistem tetap jalan (seal-in %M0.0), kotak TON menghitung masa star 5 detik.', set:{'I0.0':false}, scans:20},
-      {t:'Tunggu sampai TON selesai (5 detik). KM3 STAR lepas, KM2 DELTA (%Q0.2) masuk — motor sekarang full speed!', set:{}, scans:40},
-      {t:'Tekan Stop_PB (%I0.1). Semua kontaktor lepas, motor berhenti.', set:{'I0.1':true}, scans:1},
+      {t:'Tekan Start_PB (I0.0). Kontaktor utama KM1 (Q0.0) dan KM3 STAR (Q0.1) masuk — motor start pelan dengan sambungan bintang.', set:{'I0.0':true}, scans:1},
+      {t:'Lepaskan Start_PB. Sistem tetap jalan (seal-in M0.0), kotak TON menghitung masa star 5 detik.', set:{'I0.0':false}, scans:20},
+      {t:'Tunggu sampai TON selesai (5 detik). KM3 STAR lepas, KM2 DELTA (Q0.2) masuk — motor sekarang full speed!', set:{}, scans:40},
+      {t:'Tekan Stop_PB (I0.1). Semua kontaktor lepas, motor berhenti.', set:{'I0.1':true}, scans:1},
       {t:'Lepaskan Stop_PB. Selesai! Ini rangkaian wajib di tes praktik motor 3 fasa.', set:{'I0.1':false}, scans:1}
     ],
-    devices:[['%I0.0','Tombol Start_PB.'],['%I0.1','Tombol Stop_PB.'],['%M0.0','Relay "System_Run" (seal-in).'],['"StarDelta_Timer_DB"','Kotak TON T#5s — menentukan kapan pindah dari STAR ke DELTA.'],['%Q0.0','KM1 — kontaktor utama, ON terus selama motor jalan.'],['%Q0.1','KM3 — kontaktor STAR, ON di 5 detik pertama (start pelan, arus kecil).'],['%Q0.2','KM2 — kontaktor DELTA, ON setelah 5 detik (full speed).']],
+    devices:[['I0.0','Tombol Start_PB.'],['I0.1','Tombol Stop_PB.'],['M0.0','Relay "System_Run" (seal-in).'],['"StarDelta_Timer_DB"','Kotak TON T#5s — menentukan kapan pindah dari STAR ke DELTA.'],['Q0.0','KM1 — kontaktor utama, ON terus selama motor jalan.'],['Q0.1','KM3 — kontaktor STAR, ON di 5 detik pertama (start pelan, arus kecil).'],['Q0.2','KM2 — kontaktor DELTA, ON setelah 5 detik (full speed).']],
     machine:{type:'stardelta'}
   },
   fwdrev:{
     name:'↔️ Motor Forward-Reverse',
     title:'Motor Forward–Reverse (Dua Arah + Interlock)',
-    desc:'<b>%I0.0 (Fwd_PB)</b> memutar motor searah jarum jam (%Q0.0), <b>%I0.2 (Rev_PB)</b> memutar berlawanan (%Q0.1). Keduanya <b>tidak bisa nyala bersamaan</b> (interlock) — harus STOP (<b>%I0.1</b>) dulu sebelum ganti arah. Rangkaian klasik untuk conveyor dua arah, crane, dan pintu otomatis.',
-    how:'<b>Cara kerja — ceritanya gini:</b><br>Tekan <b>Fwd_PB (%I0.0)</b> → kontaktor <b>%Q0.0</b> nyala, motor muter searah jarum jam. Tekan <b>Rev_PB (%I0.2)</b> → <b>%Q0.1</b> nyala, motor muter kebalikannya.<br>Kuncinya <b>interlock</b>: kontak NC %Q0.0 dan %Q0.1 saling mengunci, jadi dua kontaktor <b>gak akan pernah nyala barengan</b> — kalau barengan, korslet antar fasa!<br>Mau ganti arah? <b>Stop_PB (%I0.1)</b> dulu, baru tekan arah sebaliknya.',
+    desc:'<b>I0.0 (Fwd_PB)</b> memutar motor searah jarum jam (Q0.0), <b>I0.2 (Rev_PB)</b> memutar berlawanan (Q0.1). Keduanya <b>tidak bisa nyala bersamaan</b> (interlock) — harus STOP (<b>I0.1</b>) dulu sebelum ganti arah. Rangkaian klasik untuk conveyor dua arah, crane, dan pintu otomatis.',
+    how:'<b>Cara kerja — ceritanya gini:</b><br>Tekan <b>Fwd_PB (I0.0)</b> → kontaktor <b>Q0.0</b> nyala, motor muter searah jarum jam. Tekan <b>Rev_PB (I0.2)</b> → <b>Q0.1</b> nyala, motor muter kebalikannya.<br>Kuncinya <b>interlock</b>: kontak NC Q0.0 dan Q0.1 saling mengunci, jadi dua kontaktor <b>gak akan pernah nyala barengan</b> — kalau barengan, korslet antar fasa!<br>Mau ganti arah? <b>Stop_PB (I0.1)</b> dulu, baru tekan arah sebaliknya.',
     sensors:[],
     inputLabels:{'I0.0':'Fwd_PB','I0.1':'Stop_PB','I0.2':'Rev_PB'},
     names:{'I0.0':'Fwd_PB','I0.1':'Stop_PB','I0.2':'Rev_PB','Q0.0':'Motor_Fwd','Q0.1':'Motor_Rev'},
@@ -914,21 +914,21 @@ const EXAMPLES={
       {title:'Motor Mundur',comment:'Seal-in + interlock NC Motor_Fwd',branches:[[{kind:'NO',dev:'I0.2'},{kind:'NC',dev:'I0.1'},{kind:'NC',dev:'Q0.0'}],[{kind:'NO',dev:'Q0.1'},{kind:'NC',dev:'I0.1'},{kind:'NC',dev:'Q0.0'}]], outs:[{kind:'OUT',dev:'Q0.1'}]}
     ],
     guide:[
-      {t:'Tekan Fwd_PB (%I0.0). Kontaktor %Q0.0 masuk, motor berputar searah jarum jam (CW).', set:{'I0.0':true}, scans:1},
-      {t:'Lepaskan Fwd_PB. Motor tetap berputar (seal-in %Q0.0).', set:{'I0.0':false}, scans:15},
-      {t:'Coba tekan Rev_PB (%I0.2) saat motor masih maju — tidak akan bisa! Kontak NC %Q0.0 menguncinya (interlock).', set:{'I0.2':true}, scans:5},
-      {t:'Tekan Stop_PB (%I0.1) dulu untuk menghentikan motor, dan lepaskan Rev_PB.', set:{'I0.1':true,'I0.2':false}, scans:1},
-      {t:'Lepaskan Stop_PB, lalu tekan Rev_PB (%I0.2). Sekarang %Q0.1 masuk dan motor berputar berlawanan (CCW).', set:{'I0.1':false,'I0.2':true}, scans:1},
-      {t:'Lepaskan Rev_PB — motor tetap mundur. Tekan Stop_PB (%I0.1) untuk berhenti. Selesai!', set:{'I0.2':false,'I0.1':true}, scans:1}
+      {t:'Tekan Fwd_PB (I0.0). Kontaktor Q0.0 masuk, motor berputar searah jarum jam (CW).', set:{'I0.0':true}, scans:1},
+      {t:'Lepaskan Fwd_PB. Motor tetap berputar (seal-in Q0.0).', set:{'I0.0':false}, scans:15},
+      {t:'Coba tekan Rev_PB (I0.2) saat motor masih maju — tidak akan bisa! Kontak NC Q0.0 menguncinya (interlock).', set:{'I0.2':true}, scans:5},
+      {t:'Tekan Stop_PB (I0.1) dulu untuk menghentikan motor, dan lepaskan Rev_PB.', set:{'I0.1':true,'I0.2':false}, scans:1},
+      {t:'Lepaskan Stop_PB, lalu tekan Rev_PB (I0.2). Sekarang Q0.1 masuk dan motor berputar berlawanan (CCW).', set:{'I0.1':false,'I0.2':true}, scans:1},
+      {t:'Lepaskan Rev_PB — motor tetap mundur. Tekan Stop_PB (I0.1) untuk berhenti. Selesai!', set:{'I0.2':false,'I0.1':true}, scans:1}
     ],
-    devices:[['%I0.0','Tombol Fwd_PB (forward).'],['%I0.1','Tombol Stop_PB — berhenti dulu sebelum ganti arah.'],['%I0.2','Tombol Rev_PB (reverse).'],['%Q0.0','Kontaktor MAJU — motor berputar searah jarum jam (CW).'],['%Q0.1','Kontaktor MUNDUR — motor berputar berlawanan (CCW). Kontak NC %Q0.0/%Q0.1 saling mengunci (interlock) supaya tidak ON bersamaan.']],
+    devices:[['I0.0','Tombol Fwd_PB (forward).'],['I0.1','Tombol Stop_PB — berhenti dulu sebelum ganti arah.'],['I0.2','Tombol Rev_PB (reverse).'],['Q0.0','Kontaktor MAJU — motor berputar searah jarum jam (CW).'],['Q0.1','Kontaktor MUNDUR — motor berputar berlawanan (CCW). Kontak NC Q0.0/Q0.1 saling mengunci (interlock) supaya tidak ON bersamaan.']],
     machine:{type:'fwdrev'}
   },
   duamotor:{
     name:'⚙️⚙️ Dua Motor Berurutan',
     title:'Dua Motor Start Berurutan (Sequential Start)',
-    desc:'Tekan <b>%I0.0 (Start_PB)</b> → Motor 1 (<b>%Q0.0</b>) jalan duluan. Setelah 3 detik (kotak <code>TON T#3s</code>), Motor 2 (<b>%Q0.1</b>) menyusul. <b>%I0.1</b> menghentikan keduanya. Pola start berurutan ini klasik di industri supaya arus start tidak melonjak bersamaan.',
-    how:'<b>Cara kerja — ceritanya gini:</b><br>Tekan <b>Start_PB</b> → motor 1 <b>(%Q0.0)</b> langsung jalan. Kotak <b>TON</b> ngitung <b>3 detik</b>, baru motor 2 <b>(%Q0.1)</b> ikut jalan.<br>Kenapa dijeda? Biar arus start gak numpuk barengan. Di pabrik, mesin-mesin besar memang dinyalakan <b>bergantian</b> kayak gini.',
+    desc:'Tekan <b>I0.0 (Start_PB)</b> → Motor 1 (<b>Q0.0</b>) jalan duluan. Setelah 3 detik (kotak <code>TON T#3s</code>), Motor 2 (<b>Q0.1</b>) menyusul. <b>I0.1</b> menghentikan keduanya. Pola start berurutan ini klasik di industri supaya arus start tidak melonjak bersamaan.',
+    how:'<b>Cara kerja — ceritanya gini:</b><br>Tekan <b>Start_PB</b> → motor 1 <b>(Q0.0)</b> langsung jalan. Kotak <b>TON</b> ngitung <b>3 detik</b>, baru motor 2 <b>(Q0.1)</b> ikut jalan.<br>Kenapa dijeda? Biar arus start gak numpuk barengan. Di pabrik, mesin-mesin besar memang dinyalakan <b>bergantian</b> kayak gini.',
     sensors:[],
     inputLabels:{'I0.0':'Start_PB','I0.1':'Stop_PB'},
     names:{'I0.0':'Start_PB','I0.1':'Stop_PB','M0.0':'System_Run',T0:'Delay_Timer','Q0.0':'Motor1_Run','Q0.1':'Motor2_Run'},
@@ -939,20 +939,20 @@ const EXAMPLES={
       {title:'Motor 2',comment:'Jalan 3 detik setelah Motor 1',branches:[[{kind:'NO',dev:'M0.0'},{kind:'NO',dev:'T0'}]], outs:[{kind:'OUT',dev:'Q0.1'}]}
     ],
     guide:[
-      {t:'Tekan Start_PB (%I0.0). Motor 1 (%Q0.0) langsung jalan, kotak TON mulai menghitung 3 detik.', set:{'I0.0':true}, scans:1},
+      {t:'Tekan Start_PB (I0.0). Motor 1 (Q0.0) langsung jalan, kotak TON mulai menghitung 3 detik.', set:{'I0.0':true}, scans:1},
       {t:'Lepaskan Start_PB. Motor 1 tetap jalan, Motor 2 masih menunggu timer.', set:{'I0.0':false}, scans:15},
-      {t:'Tunggu sampai TON selesai (3 detik). Motor 2 (%Q0.1) sekarang ikut jalan.', set:{}, scans:25},
-      {t:'Tekan Stop_PB (%I0.1). Kedua motor berhenti bersamaan.', set:{'I0.1':true}, scans:1},
+      {t:'Tunggu sampai TON selesai (3 detik). Motor 2 (Q0.1) sekarang ikut jalan.', set:{}, scans:25},
+      {t:'Tekan Stop_PB (I0.1). Kedua motor berhenti bersamaan.', set:{'I0.1':true}, scans:1},
       {t:'Lepaskan Stop_PB. Selesai! Pola ini dipakai supaya beban listrik tidak melonjak saat semua motor start bersamaan.', set:{'I0.1':false}, scans:1}
     ],
-    devices:[['%I0.0','Tombol Start_PB.'],['%I0.1','Tombol Stop_PB.'],['%M0.0','Relay "System_Run" (seal-in).'],['"Delay_Timer_DB"','Kotak TON T#3s — jeda sebelum Motor 2 ikut jalan.'],['%Q0.0','Motor 1 — jalan duluan, langsung saat Start_PB.'],['%Q0.1','Motor 2 — jalan 3 detik setelah Motor 1.']],
+    devices:[['I0.0','Tombol Start_PB.'],['I0.1','Tombol Stop_PB.'],['M0.0','Relay "System_Run" (seal-in).'],['"Delay_Timer_DB"','Kotak TON T#3s — jeda sebelum Motor 2 ikut jalan.'],['Q0.0','Motor 1 — jalan duluan, langsung saat Start_PB.'],['Q0.1','Motor 2 — jalan 3 detik setelah Motor 1.']],
     machine:{type:'twomotor'}
   },
   kedip:{
     name:'💡 Lampu Kedip (Flasher)',
     title:'Lampu Kedip / Flasher (Osilator 2 Timer)',
-    desc:'Tekan <b>%I0.0 (Start_PB)</b> → lampu <b>%Q0.0</b> berkedip terus: nyala 1 detik, mati 1 detik, berulang. <b>%I0.1</b> menghentikan. Dua kotak <code>TON</code> (<code>T#1s</code> + <code>T#1s</code>) dirantai jadi osilator — pola klasik untuk lampu peringatan/beacon di panel &amp; mesin.',
-    how:'<b>Cara kerja — dua timer gantian kayak estafet pendek:</b><br><b>On_Timer_DB</b> ngitung 1 detik sambil lampu <b>%Q0.0</b> nyala. Selesai → <b>Off_Timer_DB</b> ngitung 1 detik, lampu mati. Selesai → dia me-reset timer nyala, lampu nyala lagi. Hasilnya: <b>1 detik nyala, 1 detik mati</b>.<br><b>Cara pintas di lapangan:</b> pakai clock memory bit 1 Hz (pengganti M8013-nya Mitsubishi) langsung ke %Q0.0 — tanpa timer sama sekali.',
+    desc:'Tekan <b>I0.0 (Start_PB)</b> → lampu <b>Q0.0</b> berkedip terus: nyala 1 detik, mati 1 detik, berulang. <b>I0.1</b> menghentikan. Dua kotak <code>TON</code> (<code>T#1s</code> + <code>T#1s</code>) dirantai jadi osilator — pola klasik untuk lampu peringatan/beacon di panel &amp; mesin.',
+    how:'<b>Cara kerja — dua timer gantian kayak estafet pendek:</b><br><b>On_Timer_DB</b> ngitung 1 detik sambil lampu <b>Q0.0</b> nyala. Selesai → <b>Off_Timer_DB</b> ngitung 1 detik, lampu mati. Selesai → dia me-reset timer nyala, lampu nyala lagi. Hasilnya: <b>1 detik nyala, 1 detik mati</b>.<br><b>Cara pintas di lapangan:</b> pakai clock memory bit 1 Hz (pengganti M8013-nya Mitsubishi) langsung ke Q0.0 — tanpa timer sama sekali.',
     sensors:[],
     inputLabels:{'I0.0':'Start_PB','I0.1':'Stop_PB'},
     names:{'I0.0':'Start_PB','I0.1':'Stop_PB','M0.0':'System_Run',T0:'On_Timer',T1:'Off_Timer','Q0.0':'Flash_Lamp'},
@@ -963,14 +963,14 @@ const EXAMPLES={
       {title:'Lampu Kedip',comment:'Nyala selama timer nyala belum selesai',branches:[[{kind:'NO',dev:'M0.0'},{kind:'NC',dev:'T0'}]], outs:[{kind:'OUT',dev:'Q0.0'}]}
     ],
     guide:[
-      {t:'Tekan Start_PB (%I0.0). Relay %M0.0 mengunci dan lampu %Q0.0 mulai menyala.', set:{'I0.0':true}, scans:1},
+      {t:'Tekan Start_PB (I0.0). Relay M0.0 mengunci dan lampu Q0.0 mulai menyala.', set:{'I0.0':true}, scans:1},
       {t:'Lepaskan Start_PB. Lampu tetap menyala… tapi kotak TON nyala sedang menghitung 1 detik.', set:{'I0.0':false}, scans:12},
       {t:'Timer nyala selesai → lampu MATI, dan timer mati mulai menghitung 1 detik masa mati.', set:{}, scans:12},
       {t:'Timer mati selesai → timer nyala reset, lampu menyala lagi. Begitu terus bergantian: inilah flasher!', set:{}, scans:25},
-      {t:'Tekan Stop_PB (%I0.1) untuk mematikan flasher.', set:{'I0.1':true}, scans:1},
+      {t:'Tekan Stop_PB (I0.1) untuk mematikan flasher.', set:{'I0.1':true}, scans:1},
       {t:'Lepaskan Stop_PB. Selesai!', set:{'I0.1':false}, scans:1}
     ],
-    devices:[['%I0.0','Tombol Start_PB.'],['%I0.1','Tombol Stop_PB.'],['%M0.0','Relay "System_Run" (seal-in).'],['"On_Timer_DB"','Kotak TON T#1s — fase lampu NYALA.'],['"Off_Timer_DB"','Kotak TON T#1s — fase lampu MATI, lalu me-reset timer nyala.'],['%Q0.0','Lampu kedip — nyala selama timer nyala belum selesai.']],
+    devices:[['I0.0','Tombol Start_PB.'],['I0.1','Tombol Stop_PB.'],['M0.0','Relay "System_Run" (seal-in).'],['"On_Timer_DB"','Kotak TON T#1s — fase lampu NYALA.'],['"Off_Timer_DB"','Kotak TON T#1s — fase lampu MATI, lalu me-reset timer nyala.'],['Q0.0','Lampu kedip — nyala selama timer nyala belum selesai.']],
     machine:{type:'flasher'}
   }
 };
@@ -1068,7 +1068,7 @@ function loadIntoEditor(key){
 function machineSensors(){
   const ex=EXAMPLES[exKey], t=ex.machine.type;
   if(t==='conveyor'){
-    // sensor %I0.2: pulsa 1 scan saat kotak melewati posisi sensor (x=430)
+    // sensor I0.2: pulsa 1 scan saat kotak melewati posisi sensor (x=430)
     exInputs['I0.2'] = machineState.boxes.some(b=>b.x>=428 && b.x<436);
   } else if(t==='tank'){
     exInputs['I0.1'] = machineState.level>=88;
@@ -1120,10 +1120,10 @@ function buildMachineSVG(){
       +'<rect x="20" y="116" width="10" height="26" fill="#3a4a5c"/><rect x="650" y="116" width="10" height="26" fill="#3a4a5c"/>'
       +boxes
       +'<rect id="mSensor" x="428" y="26" width="8" height="62" fill="#ffb020"/>'
-      +'<text x="432" y="18" fill="#e8eef4" font-size="12" text-anchor="middle">sensor %I0.2</text>'
+      +'<text x="432" y="18" fill="#e8eef4" font-size="12" text-anchor="middle">sensor I0.2</text>'
       +'<circle id="mLampY1" cx="640" cy="30" r="11" fill="#2a3644" stroke="#5b7186" stroke-width="2"/>'
-      +'<text x="640" y="56" fill="#e8eef4" font-size="11" text-anchor="middle">%Q0.1 selesai</text>'
-      +'<text id="mMotorTxt" x="20" y="140" fill="#9db2c6" font-size="13" font-weight="bold">MOTOR %Q0.0: STOP</text>'
+      +'<text x="640" y="56" fill="#e8eef4" font-size="11" text-anchor="middle">Q0.1 selesai</text>'
+      +'<text id="mMotorTxt" x="20" y="140" fill="#9db2c6" font-size="13" font-weight="bold">MOTOR Q0.0: STOP</text>'
       +'<text id="mCountTxt" x="660" y="140" fill="#e8eef4" font-size="13" text-anchor="end">Terhitung: 0 / 5</text>'
       +'</svg>';
   } else if(t==='motor'){
@@ -1137,7 +1137,7 @@ function buildMachineSVG(){
       +'<g id="mFan"><path d="M340 92 L340 38 A54 54 0 0 1 387 65 Z" fill="url(#gBlade)"/><path d="M340 92 L387 119 A54 54 0 0 1 340 146 Z" fill="url(#gBlade)"/><path d="M340 92 L293 119 A54 54 0 0 1 293 65 Z" fill="url(#gBlade)"/></g>'
       +'<circle cx="340" cy="92" r="12" fill="#5b7186"/>'
       +'<rect x="290" y="156" width="100" height="10" fill="#3a4a5c"/>'
-      +'<text id="mMotorTxt" x="340" y="184" fill="#9db2c6" font-size="14" font-weight="bold" text-anchor="middle">MOTOR %Q0.0: DIAM</text>'
+      +'<text id="mMotorTxt" x="340" y="184" fill="#9db2c6" font-size="14" font-weight="bold" text-anchor="middle">MOTOR Q0.0: DIAM</text>'
       +'</svg>';
   } else if(t==='traffic'){
     const lamp=(id,y,color,label)=>'<circle id="mH'+id+'" cx="340" cy="'+y+'" r="34" fill="none" stroke="'+color+'" stroke-width="2" opacity="0.5" style="display:none"/><circle id="mL'+id+'" cx="340" cy="'+y+'" r="26" fill="#2a3644" stroke="#5b7186" stroke-width="3"/><text x="385" y="'+(y+5)+'" fill="#e8eef4" font-size="13">'+label+'</text>';
@@ -1147,9 +1147,9 @@ function buildMachineSVG(){
       +'</defs>'
       +'<ellipse cx="340" cy="246" rx="80" ry="5" fill="url(#gShadow)"/>'
       +'<rect x="305" y="8" width="70" height="196" rx="12" fill="url(#gBox)" stroke="#5b7186" stroke-width="3"/>'
-      +lamp('2',42,'#ff3b30','%Q0.2 MERAH')
-      +lamp('1',106,'#ffb020','%Q0.1 KUNING')
-      +lamp('0',170,'#2ee66b','%Q0.0 HIJAU')
+      +lamp('2',42,'#ff3b30','Q0.2 MERAH')
+      +lamp('1',106,'#ffb020','Q0.1 KUNING')
+      +lamp('0',170,'#2ee66b','Q0.0 HIJAU')
       +'<rect x="332" y="204" width="16" height="40" fill="#3a4a5c"/>'
       +'</svg>';
   } else if(t==='tank'){
@@ -1161,12 +1161,12 @@ function buildMachineSVG(){
       +'<ellipse cx="340" cy="200" rx="120" ry="7" fill="url(#gShadow)"/>'
       +'<rect x="250" y="30" width="180" height="160" fill="#16222f" stroke="#5b7186" stroke-width="3"/>'
       +'<rect id="mWater" x="252" y="166" width="176" height="22" fill="url(#gWater)" opacity="0.85"/>'
-      +'<line x1="250" y1="56" x2="430" y2="56" stroke="#ffb020" stroke-width="2" stroke-dasharray="5,4"/><text x="438" y="60" fill="#ffb020" font-size="12">%I0.1 level atas</text>'
-      +'<line x1="250" y1="170" x2="430" y2="170" stroke="#ffb020" stroke-width="2" stroke-dasharray="5,4"/><text x="438" y="174" fill="#ffb020" font-size="12">%I0.2 level bawah</text>'
+      +'<line x1="250" y1="56" x2="430" y2="56" stroke="#ffb020" stroke-width="2" stroke-dasharray="5,4"/><text x="438" y="60" fill="#ffb020" font-size="12">I0.1 level atas</text>'
+      +'<line x1="250" y1="170" x2="430" y2="170" stroke="#ffb020" stroke-width="2" stroke-dasharray="5,4"/><text x="438" y="174" fill="#ffb020" font-size="12">I0.2 level bawah</text>'
       +'<path id="mPipeIn" d="M120 60 L250 60" stroke="#3a4a5c" stroke-width="7"/><circle cx="95" cy="60" r="24" fill="url(#gPump)" stroke="#5b7186" stroke-width="3"/><text x="95" y="65" fill="#e8eef4" font-size="12" text-anchor="middle">POMPA</text>'
-      +'<text id="mPumpTxt" x="95" y="102" fill="#9db2c6" font-size="12" text-anchor="middle">%Q0.0 OFF</text>'
-      +'<path id="mPipeOut" d="M340 190 L340 216 L560 216" stroke="#3a4a5c" stroke-width="7" fill="none"/><text id="mValveTxt" x="470" y="208" fill="#e8eef4" font-size="12">katup buang %Q0.1 tutup</text>'
-      +'<circle id="mLampY2" cx="580" cy="60" r="11" fill="#2a3644" stroke="#5b7186" stroke-width="2"/><text x="580" y="86" fill="#e8eef4" font-size="11" text-anchor="middle">%Q0.2 penuh</text>'
+      +'<text id="mPumpTxt" x="95" y="102" fill="#9db2c6" font-size="12" text-anchor="middle">Q0.0 OFF</text>'
+      +'<path id="mPipeOut" d="M340 190 L340 216 L560 216" stroke="#3a4a5c" stroke-width="7" fill="none"/><text id="mValveTxt" x="470" y="208" fill="#e8eef4" font-size="12">katup buang Q0.1 tutup</text>'
+      +'<circle id="mLampY2" cx="580" cy="60" r="11" fill="#2a3644" stroke="#5b7186" stroke-width="2"/><text x="580" y="86" fill="#e8eef4" font-size="11" text-anchor="middle">Q0.2 penuh</text>'
       +'<text id="mLevelTxt" x="340" y="226" fill="#e8eef4" font-size="13" text-anchor="middle">Level: 15%</text>'
       +'</svg>';
   } else if(t==='stardelta'){
@@ -1181,9 +1181,9 @@ function buildMachineSVG(){
       +'<circle cx="200" cy="95" r="11" fill="#5b7186"/>'
       +'<rect x="155" y="155" width="90" height="9" fill="#3a4a5c"/>'
       +'<text x="200" y="182" fill="#e8eef4" font-size="12" text-anchor="middle">MOTOR 3 FASA</text>'
-      +'<circle id="mLampY0" cx="420" cy="55" r="13" fill="#2a3644" stroke="#5b7186" stroke-width="2"/><text x="442" y="59" fill="#e8eef4" font-size="12">%Q0.0 · KM1 UTAMA</text>'
-      +'<circle id="mLampY1" cx="420" cy="95" r="13" fill="#2a3644" stroke="#5b7186" stroke-width="2"/><text x="442" y="99" fill="#e8eef4" font-size="12">%Q0.1 · KM3 STAR (Y)</text>'
-      +'<circle id="mLampY2" cx="420" cy="135" r="13" fill="#2a3644" stroke="#5b7186" stroke-width="2"/><text x="442" y="139" fill="#e8eef4" font-size="12">%Q0.2 · KM2 DELTA (Δ)</text>'
+      +'<circle id="mLampY0" cx="420" cy="55" r="13" fill="#2a3644" stroke="#5b7186" stroke-width="2"/><text x="442" y="59" fill="#e8eef4" font-size="12">Q0.0 · KM1 UTAMA</text>'
+      +'<circle id="mLampY1" cx="420" cy="95" r="13" fill="#2a3644" stroke="#5b7186" stroke-width="2"/><text x="442" y="99" fill="#e8eef4" font-size="12">Q0.1 · KM3 STAR (Y)</text>'
+      +'<circle id="mLampY2" cx="420" cy="135" r="13" fill="#2a3644" stroke="#5b7186" stroke-width="2"/><text x="442" y="139" fill="#e8eef4" font-size="12">Q0.2 · KM2 DELTA (Δ)</text>'
       +'<text id="mModeTxt" x="340" y="205" fill="#9db2c6" font-size="16" font-weight="bold" text-anchor="middle">MATI</text>'
       +'</svg>';
   } else if(t==='fwdrev'){
@@ -1197,8 +1197,8 @@ function buildMachineSVG(){
       +'<g id="mFan"><path d="M340 92 L340 38 A54 54 0 0 1 387 65 Z" fill="url(#gBlade)"/><path d="M340 92 L387 119 A54 54 0 0 1 340 146 Z" fill="url(#gBlade)"/><path d="M340 92 L293 119 A54 54 0 0 1 293 65 Z" fill="url(#gBlade)"/></g>'
       +'<circle cx="340" cy="92" r="12" fill="#5b7186"/>'
       +'<rect x="290" y="156" width="100" height="10" fill="#3a4a5c"/>'
-      +'<circle id="mLampY0" cx="90" cy="80" r="13" fill="#2a3644" stroke="#5b7186" stroke-width="2"/><text x="90" y="112" fill="#e8eef4" font-size="12" text-anchor="middle">%Q0.0 MAJU</text>'
-      +'<circle id="mLampY1" cx="590" cy="80" r="13" fill="#2a3644" stroke="#5b7186" stroke-width="2"/><text x="590" y="112" fill="#e8eef4" font-size="12" text-anchor="middle">%Q0.1 MUNDUR</text>'
+      +'<circle id="mLampY0" cx="90" cy="80" r="13" fill="#2a3644" stroke="#5b7186" stroke-width="2"/><text x="90" y="112" fill="#e8eef4" font-size="12" text-anchor="middle">Q0.0 MAJU</text>'
+      +'<circle id="mLampY1" cx="590" cy="80" r="13" fill="#2a3644" stroke="#5b7186" stroke-width="2"/><text x="590" y="112" fill="#e8eef4" font-size="12" text-anchor="middle">Q0.1 MUNDUR</text>'
       +'<text id="mDirTxt" x="340" y="200" fill="#9db2c6" font-size="16" font-weight="bold" text-anchor="middle">DIAM</text>'
       +'</svg>';
   } else if(t==='twomotor'){
@@ -1213,8 +1213,8 @@ function buildMachineSVG(){
       +'<ellipse cx="190" cy="152" rx="85" ry="7" fill="url(#gShadow)"/><ellipse cx="490" cy="152" rx="85" ry="7" fill="url(#gShadow)"/>'
       +fan('mFan1',190)+fan('mFan2',490)
       +'<rect x="150" y="144" width="80" height="8" fill="#3a4a5c"/><rect x="450" y="144" width="80" height="8" fill="#3a4a5c"/>'
-      +'<text x="190" y="172" fill="#e8eef4" font-size="12" text-anchor="middle">MOTOR 1 (%Q0.0)</text>'
-      +'<text x="490" y="172" fill="#e8eef4" font-size="12" text-anchor="middle">MOTOR 2 (%Q0.1)</text>'
+      +'<text x="190" y="172" fill="#e8eef4" font-size="12" text-anchor="middle">MOTOR 1 (Q0.0)</text>'
+      +'<text x="490" y="172" fill="#e8eef4" font-size="12" text-anchor="middle">MOTOR 2 (Q0.1)</text>'
       +'<text id="mTimerTxt" x="340" y="198" fill="#9db2c6" font-size="14" font-weight="bold" text-anchor="middle">TON: —</text>'
       +'</svg>';
   } else if(t==='flasher'){
@@ -1252,11 +1252,11 @@ function updateMachineSVG(){
     });
     setFill(R.mSensor, exInputs['I0.2']?'#2ee66b':'#ffb020');
     setFill(R.mLampY1, Y['Q0.1']?'#2ee66b':'#2a3644');
-    setTxt(R.mMotorTxt,'MOTOR %Q0.0: '+(Y['Q0.0']?'JALAN':'STOP')); setFill(R.mMotorTxt, Y['Q0.0']?'#2ee66b':'#9db2c6');
+    setTxt(R.mMotorTxt,'MOTOR Q0.0: '+(Y['Q0.0']?'JALAN':'STOP')); setFill(R.mMotorTxt, Y['Q0.0']?'#2ee66b':'#9db2c6');
     setTxt(R.mCountTxt,'Terhitung: '+exState.counters.C0.cur+' / 5');
   } else if(t==='motor'){
     if(R.mFan) R.mFan.setAttribute('transform','rotate('+ms.angle+' 340 92)');
-    setTxt(R.mMotorTxt,'MOTOR %Q0.0: '+(Y['Q0.0']?'BERPUTAR':'DIAM')); setFill(R.mMotorTxt, Y['Q0.0']?'#2ee66b':'#9db2c6');
+    setTxt(R.mMotorTxt,'MOTOR Q0.0: '+(Y['Q0.0']?'BERPUTAR':'DIAM')); setFill(R.mMotorTxt, Y['Q0.0']?'#2ee66b':'#9db2c6');
   } else if(t==='traffic'){
     setFill(R.mL0, Y['Q0.0']?'#2ee66b':'#2a3644'); if(R.mH0) R.mH0.style.display=Y['Q0.0']?'':'none';
     setFill(R.mL1, Y['Q0.1']?'#ffb020':'#2a3644'); if(R.mH1) R.mH1.style.display=Y['Q0.1']?'':'none';
@@ -1266,8 +1266,8 @@ function updateMachineSVG(){
     if(R.mWater){ R.mWater.setAttribute('y',188-waterH); R.mWater.setAttribute('height',waterH); }
     if(R.mPipeIn) R.mPipeIn.setAttribute('stroke', Y['Q0.0']?'#3ea6ff':'#3a4a5c');
     if(R.mPipeOut) R.mPipeOut.setAttribute('stroke', Y['Q0.1']?'#3ea6ff':'#3a4a5c');
-    setTxt(R.mPumpTxt,'%Q0.0 '+(Y['Q0.0']?'ON':'OFF')); setFill(R.mPumpTxt, Y['Q0.0']?'#2ee66b':'#9db2c6');
-    setTxt(R.mValveTxt,'katup buang %Q0.1 '+(Y['Q0.1']?'BUKA':'tutup'));
+    setTxt(R.mPumpTxt,'Q0.0 '+(Y['Q0.0']?'ON':'OFF')); setFill(R.mPumpTxt, Y['Q0.0']?'#2ee66b':'#9db2c6');
+    setTxt(R.mValveTxt,'katup buang Q0.1 '+(Y['Q0.1']?'BUKA':'tutup'));
     setFill(R.mLampY2, Y['Q0.2']?'#2ee66b':'#2a3644');
     setTxt(R.mLevelTxt,'Level: '+Math.round(ms.level)+'%');
   } else if(t==='stardelta'){
