@@ -5,50 +5,64 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PLC Trainer — Siemens Style | TIA Portal / S7-1200</title>
 <style>
-  /* PLC Trainer — Siemens Style v1.0 (TIA Portal / SIMATIC S7-1200, CPU 1214C) */
+  /* PLC Trainer — Siemens Style v1.1 (TIA Portal / SIMATIC S7-1200, CPU 1214C) — tema gelap default, font lebih besar, simbol ladder lebih tebal */
   :root{
     --bg:#E8E8E8; --panel:#ffffff; --panel2:#f2f5f7; --line:#c8d2dc;
     --text:#1c2733; --muted:#5a6b7c; --accent:#009999; --accent-d:#007a7a;
     --green:#00a000; --amber:#e69c00; --blue:#2456a6; --rail:#8fa8bf;
+    --ink:#111111; --gxbg:#ffffff; --code-bg:#eef3f6; --code-fg:#8a5f00;
+    --bad:#d33; --lamp-off:#dfe6ec; --amber-text:#b97d00; --note-bg:#e6f4f4;
+  }
+  /* Tema gelap (default — tema terang terlalu silau): panel gelap, teks terang.
+     Semua teks alamat (%I/%Q/%M, timer, PLC Tags, monitor) pakai var(--text) /
+     var(--ink) yang di tema gelap jadi putih terang. */
+  html[data-theme="dark"]{
+    --bg:#0f172a; --panel:#1e293b; --panel2:#273449; --line:#3b4a61;
+    --text:#f1f5f9; --muted:#94a3b8; --accent:#00b3b3; --accent-d:#33cccc;
+    --green:#22c55e; --amber:#f5a623; --blue:#60a5fa; --rail:#64748b;
+    --ink:#e8eef4; --gxbg:#16202e; --code-bg:#1e293b; --code-fg:#fbbf24;
+    --bad:#f87171; --lamp-off:#334155; --amber-text:#fbbf24; --note-bg:#123a3a;
   }
   *{box-sizing:border-box}
-  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text)}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:16px}
   header{background:linear-gradient(135deg,#007a7a,#009999);border-bottom:3px solid var(--accent-d);padding:16px 20px;color:#fff}
-  header h1{margin:0;font-size:22px}
+  header h1{margin:0;font-size:26px}
   header h1 span{color:#c8f2f2}
-  header p{margin:4px 0 0;color:#d6f2f2;font-size:13px}
+  header p{margin:4px 0 0;color:#d6f2f2;font-size:14.5px}
   .online-badge{display:none;background:#ff7a00;color:#fff;font-weight:700;font-size:12px;border-radius:6px;padding:3px 10px;margin-left:10px;vertical-align:middle}
   .online-badge.on{display:inline-block}
   nav{display:flex;gap:8px;padding:12px 20px 0;flex-wrap:wrap}
-  nav button{background:#fff;color:var(--text);border:1px solid var(--line);border-radius:8px 8px 0 0;padding:10px 16px;font-size:14.5px;cursor:pointer}
+  nav button{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px 8px 0 0;padding:10px 16px;font-size:16px;cursor:pointer}
+  nav button.theme-btn{margin-left:auto;border-radius:8px}
   nav button.active{background:var(--panel);border-bottom:1px solid var(--panel);color:var(--accent-d);font-weight:700}
   main{padding:14px 16px;max-width:none;width:100%;margin:0 auto}
   section.tab{display:none;background:var(--panel);border:1px solid var(--line);border-radius:0 10px 10px 10px;padding:20px}
   section.tab.active{display:block}
-  h2{margin-top:0;font-size:19px}
-  h3{color:var(--accent-d);margin:22px 0 8px}
-  p,li{line-height:1.55;font-size:14.5px}
+  h2{margin-top:0;font-size:22px}
+  h3{color:var(--accent-d);margin:22px 0 8px;font-size:19px}
+  p,li{line-height:1.55;font-size:16px}
   .muted{color:var(--muted)}
+  .hotword{color:var(--green)} .coldword{color:var(--blue)}
   .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin:14px 0}
   .card{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:14px}
-  .card h4{margin:6px 0 4px;font-size:15px}
-  .card p{margin:4px 0;font-size:13.5px;color:var(--muted)}
-  .symbox{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px;text-align:center;min-height:64px;display:flex;align-items:center;justify-content:center}
-  table{border-collapse:collapse;width:100%;margin:10px 0;font-size:14px}
+  .card h4{margin:6px 0 4px;font-size:16.5px}
+  .card p{margin:4px 0;font-size:14.5px;color:var(--muted)}
+  .symbox{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px;text-align:center;min-height:64px;display:flex;align-items:center;justify-content:center}
+  table{border-collapse:collapse;width:100%;margin:10px 0;font-size:15px}
   th,td{border:1px solid var(--line);padding:7px 10px;text-align:left}
   th{background:var(--panel2)}
-  code{background:#eef3f6;padding:1px 6px;border-radius:4px;font-family:ui-monospace,Menlo,monospace;font-size:13px;color:#8a5f00}
-  .btn{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:9px 16px;font-size:14px;cursor:pointer;font-weight:600}
-  .btn.secondary{background:#fff;border:1px solid var(--line);color:var(--text)}
+  code{background:var(--code-bg);padding:1px 6px;border-radius:4px;font-family:ui-monospace,Menlo,monospace;font-size:14px;color:var(--code-fg)}
+  .btn{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:9px 16px;font-size:15.5px;cursor:pointer;font-weight:600}
+  .btn.secondary{background:var(--panel);border:1px solid var(--line);color:var(--text)}
   .btn.green{background:#128a3e}
-  .btn.small{padding:2px 8px;font-size:12px}
+  .btn.small{padding:2px 8px;font-size:13px}
   .btn.sel{outline:2px solid var(--amber)}
   .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;align-items:center}
   .status{font-weight:700}
   .status.run{color:var(--green)} .status.stop{color:var(--amber)}
-  .note{background:#e6f4f4;border-left:4px solid var(--accent);padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0;font-size:14px}
+  .note{background:var(--note-bg);border-left:4px solid var(--accent);padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0;font-size:15.5px}
   details{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:12px 0}
-  details summary{cursor:pointer;font-weight:600;color:var(--accent-d);font-size:14.5px}
+  details summary{cursor:pointer;font-weight:600;color:var(--accent-d);font-size:16px}
   details[open] summary{margin-bottom:8px}
   .guide{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
   .guide h4{margin:0 0 8px}
@@ -57,33 +71,33 @@
   .io-panel{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
   @media(max-width:760px){.io-panel{grid-template-columns:1fr}}
   .io-box{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px}
-  .io-box h4{margin:0 0 10px;font-size:14px;color:var(--muted)}
+  .io-box h4{margin:0 0 10px;font-size:15px;color:var(--muted)}
   .io-grid{display:flex;gap:8px;flex-wrap:wrap}
-  .xbtn{background:#fff;border:2px solid var(--line);color:var(--text);border-radius:8px;padding:8px 0;width:64px;cursor:pointer;font-weight:700;font-size:13px}
+  .xbtn{background:var(--panel);border:2px solid var(--line);color:var(--text);border-radius:8px;padding:8px 0;width:64px;cursor:pointer;font-weight:700;font-size:14.5px}
   .xbtn.on{border-color:var(--green);color:var(--green);box-shadow:0 0 8px rgba(0,160,0,.35)}
   .xbtn.sensor{border-style:dashed;cursor:default}
-  .xbtn small{display:block;font-size:9px;font-weight:400;color:var(--muted)}
-  .lamp{width:64px;text-align:center;font-weight:700;font-size:13px}
-  .lamp .dot{width:26px;height:26px;border-radius:50%;background:#dfe6ec;border:2px solid var(--line);margin:0 auto 4px}
+  .xbtn small{display:block;font-size:10.5px;font-weight:400;color:var(--muted)}
+  .lamp{width:64px;text-align:center;font-weight:700;font-size:14.5px}
+  .lamp .dot{width:26px;height:26px;border-radius:50%;background:var(--lamp-off);border:2px solid var(--line);margin:0 auto 4px}
   .lamp.on .dot{background:var(--amber);border-color:var(--amber);box-shadow:0 0 12px rgba(230,156,0,.7)}
-  .lamp.on{color:#b97d00}
+  .lamp.on{color:var(--amber-text)}
   /* TIA Portal style ladder */
-  .gx{background:#fff;color:#111;border:2px solid #7a8a9c;border-radius:4px;overflow-x:auto;font-family:"MS Gothic",ui-monospace,Menlo,monospace}
-  .gx-title{background:var(--accent);color:#fff;padding:5px 10px;font-size:12.5px;font-weight:700}
+  .gx{background:var(--gxbg);color:var(--ink);border:2px solid #7a8a9c;border-radius:4px;overflow-x:auto;font-family:"MS Gothic",ui-monospace,Menlo,monospace}
+  .gx-title{background:var(--accent);color:#fff;padding:5px 10px;font-size:14px;font-weight:700}
   .gx-body{padding:8px 10px;min-width:560px}
   .gx-rung{display:flex;align-items:stretch;margin-bottom:8px}
-  .gx-step{width:34px;flex:none;color:var(--accent-d);font-size:11px;text-align:right;padding-right:6px;padding-top:16px}
-  .gx-rail{width:3px;background:#111;flex:none}
+  .gx-step{width:34px;flex:none;color:var(--accent-d);font-size:12.5px;text-align:right;padding-right:6px;padding-top:16px}
+  .gx-rail{width:4px;background:var(--ink);flex:none}
   .gx-branches{flex:1;display:flex;flex-direction:column;gap:8px;justify-content:center}
   .gx-branch{display:flex;align-items:center}
-  .gx-wire{height:2px;background:#111;flex:1;min-width:16px}
+  .gx-wire{height:3px;background:var(--ink);flex:1;min-width:16px}
   .gx-wire.hot{background:var(--green);box-shadow:0 0 4px rgba(0,160,0,.5)}
   .gx-wire.cold{background:var(--blue)}
   .gx-el{text-align:center;flex:none;padding:0 1px}
-  .gx-el .dev{font-size:12.5px;font-weight:700;height:auto;min-height:14px;line-height:1.15;color:#111;max-width:78px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .gx-el .dev{font-size:14px;font-weight:700;height:auto;min-height:14px;line-height:1.15;color:var(--ink);max-width:78px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .gx-el.hot .dev{color:var(--green)}
   .gx-el.cold .dev{color:var(--blue)}
-  .gx-el .devcode{font-size:11px;font-weight:700;color:#222}
+  .gx-el .devcode{font-size:12.5px;font-weight:700;color:var(--ink)}
   .gx-el.hot .devcode{color:var(--green)}
   .gx-el.cold .devcode{color:var(--blue)}
   .gx-el.hot svg line,.gx-el.hot svg circle,.gx-el.hot svg rect:not(.wbg){stroke:var(--green)}
@@ -91,70 +105,80 @@
   .gx-el.cold svg line,.gx-el.cold svg circle,.gx-el.cold svg rect:not(.wbg){stroke:var(--blue)}
   .gx-el.cold svg text{fill:var(--blue)}
   .gx-out{display:flex;align-items:center;flex:none}
-  .gx-end{color:#111;font-size:13px;font-weight:700;padding-left:40px}
+  .gx-end{color:var(--ink);font-size:14.5px;font-weight:700;padding-left:40px}
   /* network header (TIA: "Network 1" + title + comment) */
-  .nw-head{background:#e6f4f4;border-left:4px solid var(--accent);border-radius:0 6px 6px 0;padding:5px 10px;margin:10px 0 2px;font-size:13px;color:var(--text);display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+  .nw-head{background:var(--note-bg);border-left:4px solid var(--accent);border-radius:0 6px 6px 0;padding:5px 10px;margin:10px 0 2px;font-size:14.5px;color:var(--text);display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
   .nw-head b{color:var(--accent-d)}
-  .nw-head .nw-comment{color:var(--muted);font-style:italic;font-size:12.5px}
-  .nw-head input{border:1px solid transparent;background:transparent;font-size:13px;padding:2px 4px;border-radius:4px;color:var(--text)}
-  .nw-head input:hover,.nw-head input:focus{border-color:var(--line);background:#fff;outline:none}
+  .nw-head .nw-comment{color:var(--muted);font-style:italic;font-size:14px}
+  .nw-head input{border:1px solid transparent;background:transparent;font-size:14.5px;padding:2px 4px;border-radius:4px;color:var(--text)}
+  .nw-head input:hover,.nw-head input:focus{border-color:var(--line);background:var(--panel);outline:none}
   .nw-head input.nw-title{font-weight:700;color:var(--accent-d);min-width:180px}
   .nw-head input.nw-comment{font-style:italic;color:var(--muted);min-width:220px;flex:1}
-  .nw-head .del{background:none;border:none;color:#d33;cursor:pointer;font-size:13px;padding:0 2px}
+  .nw-head .del{background:none;border:none;color:var(--bad);cursor:pointer;font-size:13px;padding:0 2px}
   /* editor ladder (TIA white style, compact geometry like Mitsubishi v5.10–v5.13) */
   .rung{display:flex;align-items:stretch;margin:0 0 18px;min-width:520px}
-  .rail{width:3px;background:#111;flex:none}
-  .rungnum{color:var(--accent-d);font-size:11px;width:34px;flex:none;padding-top:26px;text-align:right;padding-right:6px}
+  .rail{width:4px;background:var(--ink);flex:none}
+  .rungnum{color:var(--accent-d);font-size:12.5px;width:34px;flex:none;padding-top:26px;text-align:right;padding-right:6px}
   .branches{flex:1;display:flex;flex-direction:column;gap:4px;justify-content:center;padding:0}
   .branch{display:flex;align-items:center;gap:2px;flex-wrap:wrap}
-  .wire{height:2px;background:#111;flex:1;min-width:14px}
+  .wire{height:3px;background:var(--ink);flex:1;min-width:14px}
   .wire.hot{background:var(--green);box-shadow:0 0 4px rgba(0,160,0,.5)}
   .wire.cold{background:var(--blue)}
   .el{text-align:center;flex:none;padding:0 1px;min-width:74px}
-  .el .dev{font-size:12.5px;font-weight:700;height:16px;color:#111}
+  .el .dev{font-size:14px;font-weight:700;height:16px;color:var(--ink)}
   .el.hot .dev{color:var(--green)}
   .el.cold .dev{color:var(--blue)}
   .el.hot svg line,.el.hot svg circle,.el.hot svg rect:not(.wbg){stroke:var(--green)}
   .el.hot svg text{fill:var(--green)}
   .el.cold svg line,.el.cold svg circle,.el.cold svg rect:not(.wbg){stroke:var(--blue)}
   .el.cold svg text{fill:var(--blue)}
-  .el .tcval{font-size:10.5px;color:#333;text-align:center;margin-top:1px;min-height:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .el .tcval{font-size:12px;color:var(--muted);text-align:center;margin-top:1px;min-height:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
   .el.hot .tcval{color:var(--green);font-weight:700}
   .el.cold .tcval{color:var(--blue)}
   .el .ctrl{margin-top:2px;white-space:nowrap}
-  .el select,.el input{background:#fff;color:#111;border:1px solid #9aa7b4;border-radius:4px;font-size:12px;padding:2px;max-width:100%}
-  .el .del{background:none;border:none;color:#d33;cursor:pointer;font-size:12px;padding:0 2px}
+  .el select,.el input{background:var(--panel);color:var(--text);border:1px solid #9aa7b4;border-radius:4px;font-size:13.5px;padding:2px;max-width:100%}
+  .el .del{background:none;border:none;color:var(--bad);cursor:pointer;font-size:12px;padding:0 2px}
   .branchadd{flex:none;margin-left:4px}
   .boxadd{flex:none;margin-left:4px}
   /* cabang OR per-kontak: loop di bawah kontak, cuma sejajar kontak itu saja */
   .oradd{flex:none;margin-left:2px}
   .orwrap{border-left:2px solid #111;border-right:2px solid #111;border-bottom:2px solid #111;margin:3px 10px 0;padding:5px 2px 2px}
   .orel{text-align:center}
-  .orel .dev{font-size:12.5px;font-weight:700;height:auto;min-height:14px;line-height:1.15;color:#111}
+  .orel .dev{font-size:14px;font-weight:700;height:auto;min-height:14px;line-height:1.15;color:var(--ink)}
   .orel.hot .dev{color:var(--green)}
   .orel.cold .dev{color:var(--blue)}
-  .orel .devcode{font-size:9px;font-weight:400;color:#555}
+  .orel .devcode{font-size:11px;font-weight:400;color:var(--muted)}
   .orel.hot .devcode{color:var(--green)}
   .orel.cold .devcode{color:var(--blue)}
   .orel.hot svg line,.orel.hot svg circle,.orel.hot svg rect:not(.wbg){stroke:var(--green)}
   .orel.hot svg text{fill:var(--green)}
   .orel.cold svg line,.orel.cold svg circle,.orel.cold svg rect:not(.wbg){stroke:var(--blue)}
   .orel.cold svg text{fill:var(--blue)}
+  /* simbol ladder: stroke/fill mengikuti tema (menimpa '#111'/'#fff' di builder SVG) */
+  .gx-el svg line,.gx-el svg circle,.gx-el svg rect:not(.wbg){stroke:var(--ink)}
+  .gx-el svg text{fill:var(--ink)}
+  .gx-el svg rect.wbg{fill:var(--gxbg)}
+  .el svg line,.el svg circle,.el svg rect:not(.wbg){stroke:var(--ink)}
+  .el svg text{fill:var(--ink)}
+  .el svg rect.wbg{fill:var(--gxbg)}
+  .orel svg line,.orel svg circle,.orel svg rect:not(.wbg){stroke:var(--ink)}
+  .orel svg text{fill:var(--ink)}
+  .orel svg rect.wbg{fill:var(--gxbg)}
   .orel .ctrl{margin-top:2px;white-space:nowrap}
-  .orel select{background:#fff;color:#111;border:1px solid #9aa7b4;border-radius:4px;font-size:12px;padding:2px;max-width:100%}
-  .orel .del{background:none;border:none;color:#d33;cursor:pointer;font-size:12px;padding:0 2px}
+  .orel select{background:var(--panel);color:var(--text);border:1px solid #9aa7b4;border-radius:4px;font-size:13.5px;padding:2px;max-width:100%}
+  .orel .del{background:none;border:none;color:var(--bad);cursor:pointer;font-size:12px;padding:0 2px}
   .outbox{display:flex;align-items:center;gap:2px;flex:none}
   .outstack{display:flex;flex-direction:column;gap:6px}
   .rungtools{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 10px 40px;padding:0 0 6px;border-bottom:2px solid #475569}
   /* simulasi mesin Mode Bebas (2D ringan) */
   .simpanel{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px;margin:12px 0}
   .stickybar{position:sticky;top:0;z-index:60;background:var(--panel);padding:8px 0 4px;margin:0 0 6px}
-  .simpanel h4{margin:0 0 10px;font-size:14px;color:var(--muted)}
+  .simpanel h4{margin:0 0 10px;font-size:15px;color:var(--muted)}
   .simgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-  .simcard{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}
+  .simcard{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}
   .simcard svg{width:100%;max-width:150px;height:auto;display:block;margin:0 auto}
-  .simcard .simlabel{font-weight:700;font-size:13px;margin-top:6px;color:var(--text)}
-  .simcard .simstate{font-size:12px;color:var(--muted)}
+  .simcard .simlabel{font-weight:700;font-size:14.5px;margin-top:6px;color:var(--text)}
+  .simcard .simstate{font-size:13.5px;color:var(--muted)}
   .simcard.on .simstate{color:var(--green);font-weight:700}
   .simcard .rotor{transform-box:fill-box;transform-origin:center}
   .simcard.on .rotor{animation:simspin .7s linear infinite}
@@ -166,47 +190,49 @@
   .simcard.on .boxmove{animation:simbox 2.4s linear infinite}
   .simcard.on .bulb{fill:#ffb020;stroke:#ffb020;filter:drop-shadow(0 0 8px rgba(255,176,32,.8))}
   .labelbox{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:0 0 8px}
-  .labelbox summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--muted)}
+  .labelbox summary{cursor:pointer;font-size:14.5px;font-weight:700;color:var(--muted)}
   .labelgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:6px;margin-top:8px}
-  .labelgrid label{font-size:11px;font-weight:700;color:var(--muted)}
-  .labelgrid input{width:100%;margin-top:2px;background:#fff;color:var(--text);border:1px solid var(--line);border-radius:6px;font-size:12px;padding:4px 6px;box-sizing:border-box}
-  .lamp small{display:block;font-size:9px;font-weight:400}
-  .el .dev{height:auto;min-height:14px;line-height:1.15}
-  .el .devcode{font-size:9px;font-weight:400;color:#555}
+  .labelgrid label{font-size:12.5px;font-weight:700;color:var(--muted)}
+  .labelgrid input{width:100%;margin-top:2px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:6px;font-size:13.5px;padding:4px 6px;box-sizing:border-box}
+  .lamp small{display:block;font-size:10.5px;font-weight:400}
+  .el .dev{height:auto;min-height:16px;line-height:1.15}
+  .el .devcode{font-size:11px;font-weight:400;color:var(--muted)}
   .el.hot .devcode{color:var(--green)}
   .el.cold .devcode{color:var(--blue)}
-  .mon .moncode{font-size:11px;color:var(--muted);font-weight:400}
-  #tab-bebas .simlabel .simcode{display:block;font-size:10px;font-weight:400;color:var(--muted)}
+  .mon .moncode{font-size:12.5px;color:var(--muted);font-weight:400}
+  #tab-bebas .simlabel .simcode{display:block;font-size:11.5px;font-weight:400;color:var(--muted)}
   #tab-bebas .simgrid{grid-template-columns:repeat(6,1fr);gap:8px}
   #tab-bebas .simcard{padding:6px}
   #tab-bebas .simcard svg{max-width:84px}
-  #tab-bebas .simcard .simlabel{font-size:12px;margin-top:2px}
-  #tab-bebas .simcard .simstate{font-size:11px}
+  #tab-bebas .simcard .simlabel{font-size:13.5px;margin-top:2px}
+  #tab-bebas .simcard .simstate{font-size:12.5px}
   @media(max-width:1100px){#tab-bebas .simgrid{grid-template-columns:repeat(4,1fr)}}
   @media(max-width:760px){#tab-bebas .simgrid{grid-template-columns:repeat(2,1fr)}}
   @keyframes simspin{to{transform:rotate(360deg)}}
   @keyframes simbelt{to{stroke-dashoffset:-14}}
   @keyframes simbox{0%{transform:translateX(0)}80%{transform:translateX(74px)}100%{transform:translateX(74px)}}
   .monitor{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:12px}
-  .mon{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;font-family:ui-monospace,Menlo,monospace}
+  .mon{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:14.5px;font-family:ui-monospace,Menlo,monospace}
   .mon b{color:var(--accent-d)}
   .mon .on{color:var(--green);font-weight:700}
   /* machine */
   .machine{background:#0b0f14;border:1px solid var(--line);border-radius:10px;padding:10px;margin:12px 0}
   .machine svg{width:100%;height:auto;display:block}
   .devlist{margin:12px 0}
-  .devlist h4{margin:0 0 8px;font-size:14px;color:var(--accent-d)}
-  .devrow{display:flex;gap:10px;align-items:flex-start;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 10px;margin:6px 0;font-size:13.5px;line-height:1.45}
+  .devlist h4{margin:0 0 8px;font-size:15px;color:var(--accent-d)}
+  .devrow{display:flex;gap:10px;align-items:flex-start;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 10px;margin:6px 0;font-size:15px;line-height:1.45}
   .devrow code{flex:none;min-width:64px;text-align:center}
   .ex{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
   .ex h4{margin:0 0 6px}
   .ex .result{margin-top:8px;font-weight:700}
-  .ok{color:var(--green)} .bad{color:#d33}
-  footer{padding:16px 20px;color:var(--muted);font-size:12.5px;text-align:center}
+  .ok{color:var(--green)} .bad{color:var(--bad)}
+  footer{padding:16px 20px;color:var(--muted);font-size:14px;text-align:center}
   /* geometri ringkas (ikut Mitsubishi v5.10–v5.13): label 16px + simbol 30px ->
-     garis kabel di 31px dari atas elemen. Loop OR: vertikal .orvert dari garis
-     kabel turun ke kontak loop (top -41px, bottom 35px; kotak timer -52px
-     karena elemennya lebih tinggi 11px oleh .tcval). */
+     garis kabel di 31px dari atas elemen (editor); contoh TIA di 45px
+     (label 30px). Loop OR: vertikal .orvert dari garis kabel turun ke kontak
+     loop (top -41px, bottom 35px; kotak timer -52px karena elemennya lebih
+     tinggi 11px oleh .tcval). Simbol v1.1 ditebelin: kabel 3px, rel 4px,
+     garis kontak 4.5px, coil 3.5px. */
   .branch{align-items:flex-start;gap:0}
   .wire{margin-top:31px}
   .outbox{align-items:flex-start;gap:0}
@@ -215,7 +241,7 @@
   .el .tcval{margin-top:0;height:11px}
   .el .ctrl{margin-top:0;height:22px;overflow:hidden;padding:0 10px}
   .el svg{display:block;margin:0 auto;position:relative;z-index:1}
-  .elwire{position:absolute;left:0;right:0;top:31px;height:2px;background:#111;z-index:0}
+  .elwire{position:absolute;left:0;right:0;top:31px;height:3px;background:var(--ink);z-index:0}
   .elwire.hot{background:var(--green);box-shadow:0 0 4px rgba(0,160,0,.5)}
   .elwire.cold{background:var(--blue)}
   .orel{position:relative}
@@ -225,27 +251,27 @@
   .orel.hot .elwire{background:var(--green);box-shadow:0 0 4px rgba(0,160,0,.5)}
   .orel.cold .elwire{background:var(--blue)}
   .orwrap{position:relative;margin:3px 4px 0;padding:0;border:none}
-  .orvert{position:absolute;top:-41px;bottom:35px;width:2px;background:#111}
+  .orvert{position:absolute;top:-41px;bottom:35px;width:3px;background:var(--ink)}
   .orvert-l{left:0}
   .orvert-r{right:0}
   .orvert-bx{top:-52px}
   .orvert.hot{background:var(--green);box-shadow:0 0 4px rgba(0,160,0,.5)}
   .orvert.cold{background:var(--blue)}
   .branches{position:relative}
-  .wirebus{position:absolute;right:0;width:2px;background:#111;display:none}
+  .wirebus{position:absolute;right:0;width:3px;background:var(--ink);display:none}
   .wirebus.hot{background:var(--green)}
   .wirebus.cold{background:var(--blue)}
   .rungnum{padding-top:26px}
   /* Contoh (TIA): sama, garis di 43px (label 28px) */
   .gx-branch{align-items:flex-start;gap:0}
-  .gx-wire{margin-top:43px}
+  .gx-wire{margin-top:45px}
   .gx-el{position:relative}
-  .gx-el .dev{height:28px}
-  .gx-el .elwire{top:43px}
+  .gx-el .dev{height:30px}
+  .gx-el .elwire{top:45px}
   .gx-el svg{display:block;margin:0 auto;position:relative;z-index:1}
   .gx-out{align-items:flex-start;gap:0}
   .gx-branches{position:relative}
-  .gx-step{padding-top:38px}
+  .gx-step{padding-top:40px}
   .el.boxel,.gx-el.boxel{min-width:124px}
   .el.boxel .dev,.gx-el.boxel .dev{max-width:none;white-space:nowrap;overflow:visible;text-overflow:clip}
 </style>
@@ -259,6 +285,7 @@
   <button data-tab="introductions" class="active">📖 Introductions</button>
   <button data-tab="contoh">🏭 Contoh Simulasi</button>
   <button data-tab="bebas">🛠️ Mode Bebas</button>
+  <button id="themeBtn" class="theme-btn" onclick="toggleTheme()" title="Ganti tema gelap / terang">☀️ Terang</button>
 </nav>
 <main>
 <!-- ============ BELAJAR ============ -->
@@ -366,7 +393,7 @@
 <!-- ============ CONTOH & SIMULASI ============ -->
 <section id="tab-contoh" class="tab">
   <h2>🏭 Contoh Simulasi — Rangkaian Pabrik + Simulasi Mesin</h2>
-  <p class="muted">Pilih contoh, tekan <b>RUN</b>, lalu mainkan tombol inputnya. Ladder digambar gaya TIA Portal — kabel yang bertegangan berwarna <b style="color:#00a000">hijau</b>, yang tidak bertegangan <b style="color:#2456a6">biru</b>. Mesin di bawah bergerak mengikuti output %Q, dan sensornya memberi input %I secara otomatis (tombol bergaris putus-putus).</p>
+  <p class="muted">Pilih contoh, tekan <b>RUN</b>, lalu mainkan tombol inputnya. Ladder digambar gaya TIA Portal — kabel yang bertegangan berwarna <b class="hotword">hijau</b>, yang tidak bertegangan <b class="coldword">biru</b>. Mesin di bawah bergerak mengikuti output %Q, dan sensornya memberi input %I secara otomatis (tombol bergaris putus-putus).</p>
 
   <div class="toolbar" id="exPicker"></div>
   <h3 id="exTitle" style="margin-top:6px"></h3>
@@ -394,8 +421,8 @@
 
 <!-- ============ MODE BEBAS ============ -->
 <section id="tab-bebas" class="tab">
-  <h2>🛠️ Mode Bebas — Editor Ladder <span style="font-size:13px;color:var(--muted)">Main [OB1] — LAD</span></h2>
-  <p class="muted">Susun Network sendiri: kontak seri (AND), cabang OR (seluruh Network) atau cabang OR per-kontak lewat tombol “+ OR” di tiap kontak — cabangnya cuma sejajar kontak itu saja (mis. seal-in %Q0.0 sejajar %I0.0, STOP %I0.1 tetap seri sesudahnya), output OUT/SET/RST. Timer &amp; counter dipasang sebagai <b>kotak TON/TOF/TP/CTU</b> (gaya Siemens — kotak di tengah Network atau sebagai output Network) lewat tombol “⏱ + Timer Box” / “🔢 + Counter Box”, preset timer dalam detik (format <code>T#5s</code>). Kasih nama sendiri ke perangkat lewat “🏷️ PLC Tags” di bawah (mis. %I0.0 = Start_PB) — kode %I/%Q/%M tetap standar. Tekan <b>RUN</b> dan mainkan input %I0.0–%I0.7. Saat RUN, kabel yang bertegangan berwarna <b style="color:#00a000">hijau</b>, yang tidak bertegangan <b style="color:#2456a6">biru</b>.</p>
+  <h2>🛠️ Mode Bebas — Editor Ladder <span style="font-size:14px;color:var(--muted)">Main [OB1] — LAD</span></h2>
+  <p class="muted">Susun Network sendiri: kontak seri (AND), cabang OR (seluruh Network) atau cabang OR per-kontak lewat tombol “+ OR” di tiap kontak — cabangnya cuma sejajar kontak itu saja (mis. seal-in %Q0.0 sejajar %I0.0, STOP %I0.1 tetap seri sesudahnya), output OUT/SET/RST. Timer &amp; counter dipasang sebagai <b>kotak TON/TOF/TP/CTU</b> (gaya Siemens — kotak di tengah Network atau sebagai output Network) lewat tombol “⏱ + Timer Box” / “🔢 + Counter Box”, preset timer dalam detik (format <code>T#5s</code>). Kasih nama sendiri ke perangkat lewat “🏷️ PLC Tags” di bawah (mis. %I0.0 = Start_PB) — kode %I/%Q/%M tetap standar. Tekan <b>RUN</b> dan mainkan input %I0.0–%I0.7. Saat RUN, kabel yang bertegangan berwarna <b class="hotword">hijau</b>, yang tidak bertegangan <b class="coldword">biru</b>.</p>
   <div class="stickybar">
   <div class="toolbar">
     <button class="btn green" id="btnRun" onclick="toggleRun()">▶ RUN</button>
@@ -472,6 +499,18 @@ function fmtTime(sec){
   if(sec%60===0 && sec>=60) return 'T#'+(sec/60)+'m';
   return 'T#'+(Math.round(sec*10)/10)+'s';
 }
+
+/* ================= TEMA (gelap / terang) ================= */
+/* Default GELAP — tema terang terlalu silau kata user. Pilihan disimpan. */
+const THEME_KEY='siemensTrainerThemeV1';
+function loadTheme(){ try{ const t=localStorage.getItem(THEME_KEY); if(t==='light'||t==='dark') return t; }catch(e){} return 'dark'; }
+function applyTheme(t){
+  document.documentElement.setAttribute('data-theme',t);
+  try{ localStorage.setItem(THEME_KEY,t); }catch(e){}
+  const b=document.getElementById('themeBtn');
+  if(b) b.textContent = t==='dark' ? '☀️ Terang' : '🌙 Gelap';
+}
+function toggleTheme(){ applyTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark'); }
 
 /* ================= PLC TAGS (device comments, Mode Bebas) ================= */
 /* Kode alamat tetap standar (%I0.0, %Q0.0, ...); label cuma nama tag tampilan
@@ -646,19 +685,19 @@ function step(st,prog,inputs){
 /* ================= TIA-STYLE LADDER RENDERER ================= */
 function gxContactSVG(kind,hot){
   const c='#111';
-  const slash=kind==='NC'?'<line x1="16" y1="26" x2="44" y2="4" stroke="'+c+'" stroke-width="2"/>':'';
+  const slash=kind==='NC'?'<line x1="16" y1="26" x2="44" y2="4" stroke="'+c+'" stroke-width="3"/>':'';
   return '<svg width="60" height="30" viewBox="0 0 60 30">'
     +'<rect class="wbg" x="0" y="0" width="60" height="30" fill="#fff"/>'
-    +'<line x1="0" y1="15" x2="18" y2="15" stroke="'+c+'" stroke-width="2"/>'
-    +'<line x1="42" y1="15" x2="60" y2="15" stroke="'+c+'" stroke-width="2"/>'
-    +'<line x1="20" y1="4" x2="20" y2="26" stroke="'+c+'" stroke-width="3"/>'
-    +'<line x1="40" y1="4" x2="40" y2="26" stroke="'+c+'" stroke-width="3"/>'+slash+'</svg>';
+    +'<line x1="0" y1="15" x2="18" y2="15" stroke="'+c+'" stroke-width="3"/>'
+    +'<line x1="42" y1="15" x2="60" y2="15" stroke="'+c+'" stroke-width="3"/>'
+    +'<line x1="20" y1="4" x2="20" y2="26" stroke="'+c+'" stroke-width="4.5"/>'
+    +'<line x1="40" y1="4" x2="40" y2="26" stroke="'+c+'" stroke-width="4.5"/>'+slash+'</svg>';
 }
 function gxCoilSVG(out,hot){
   const c='#111';
-  if(out.kind==='OUT') return '<svg width="60" height="30" viewBox="0 0 60 30"><rect class="wbg" x="0" y="0" width="60" height="30" fill="#fff"/><line x1="0" y1="15" x2="14" y2="15" stroke="'+c+'" stroke-width="2"/><line x1="46" y1="15" x2="60" y2="15" stroke="'+c+'" stroke-width="2"/><circle cx="30" cy="15" r="11" fill="none" stroke="'+c+'" stroke-width="2.5"/></svg>';
+  if(out.kind==='OUT') return '<svg width="60" height="30" viewBox="0 0 60 30"><rect class="wbg" x="0" y="0" width="60" height="30" fill="#fff"/><line x1="0" y1="15" x2="14" y2="15" stroke="'+c+'" stroke-width="3"/><line x1="46" y1="15" x2="60" y2="15" stroke="'+c+'" stroke-width="3"/><circle cx="30" cy="15" r="11" fill="none" stroke="'+c+'" stroke-width="3.5"/></svg>';
   const label={SET:'SET',RST:'RST'}[out.kind]||out.kind;
-  return '<svg width="64" height="30" viewBox="0 0 64 30"><rect class="wbg" x="0" y="0" width="64" height="30" fill="#fff"/><line x1="0" y1="15" x2="8" y2="15" stroke="'+c+'" stroke-width="2"/><line x1="56" y1="15" x2="64" y2="15" stroke="'+c+'" stroke-width="2"/><rect x="8" y="3" width="48" height="24" fill="none" stroke="'+c+'" stroke-width="2"/><text x="32" y="15" fill="'+c+'" font-size="10" font-weight="bold" text-anchor="middle">'+label+'</text></svg>';
+  return '<svg width="64" height="30" viewBox="0 0 64 30"><rect class="wbg" x="0" y="0" width="64" height="30" fill="#fff"/><line x1="0" y1="15" x2="8" y2="15" stroke="'+c+'" stroke-width="3"/><line x1="56" y1="15" x2="64" y2="15" stroke="'+c+'" stroke-width="3"/><rect x="8" y="3" width="48" height="24" fill="none" stroke="'+c+'" stroke-width="3"/><text x="32" y="15" fill="'+c+'" font-size="11" font-weight="bold" text-anchor="middle">'+label+'</text></svg>';
 }
 /* Kotak timer/counter IEC: pin IN (kiri) / Q (kanan), nama jenis + preset di tengah. */
 function gxBoxSVG(el){
@@ -666,13 +705,13 @@ function gxBoxSVG(el){
   const pt=isTimerKind(el.kind)?fmtTime(el.presetSec||5):'PV '+(el.pv||5);
   return '<svg width="96" height="30" viewBox="0 0 96 30">'
     +'<rect class="wbg" x="0" y="0" width="96" height="30" fill="#fff"/>'
-    +'<line x1="0" y1="15" x2="10" y2="15" stroke="'+c+'" stroke-width="2"/>'
-    +'<line x1="86" y1="15" x2="96" y2="15" stroke="'+c+'" stroke-width="2"/>'
-    +'<rect x="10" y="3" width="76" height="24" fill="none" stroke="'+c+'" stroke-width="2"/>'
-    +'<text x="14" y="11" fill="'+c+'" font-size="8" text-anchor="middle">IN</text>'
-    +'<text x="82" y="11" fill="'+c+'" font-size="8" text-anchor="middle">Q</text>'
-    +'<text x="48" y="14" fill="'+c+'" font-size="11" font-weight="bold" text-anchor="middle">'+el.kind+'</text>'
-    +'<text x="48" y="25" fill="'+c+'" font-size="9" text-anchor="middle">'+pt+'</text></svg>';
+    +'<line x1="0" y1="15" x2="10" y2="15" stroke="'+c+'" stroke-width="3"/>'
+    +'<line x1="86" y1="15" x2="96" y2="15" stroke="'+c+'" stroke-width="3"/>'
+    +'<rect x="10" y="3" width="76" height="24" fill="none" stroke="'+c+'" stroke-width="3"/>'
+    +'<text x="14" y="11" fill="'+c+'" font-size="9" text-anchor="middle">IN</text>'
+    +'<text x="82" y="11" fill="'+c+'" font-size="9" text-anchor="middle">Q</text>'
+    +'<text x="48" y="14" fill="'+c+'" font-size="12" font-weight="bold" text-anchor="middle">'+el.kind+'</text>'
+    +'<text x="48" y="25" fill="'+c+'" font-size="10" text-anchor="middle">'+pt+'</text></svg>';
 }
 function elSVG(el){ return isBoxKind(el.kind)?gxBoxSVG(el):gxContactSVG(el.kind,false); }
 function boxLabelHTML(el){
@@ -1445,7 +1484,7 @@ function renderLadder(){
   const wrap=document.getElementById('ladder');
   if(program.length===0){
     ladRefs=[]; tcRefs=[]; boxRefs=[];
-    wrap.innerHTML='<p style="margin:4px;color:#555">Program kosong. Klik “+ Network” untuk mulai.</p>';
+    wrap.innerHTML='<p class="muted" style="margin:4px">Program kosong. Klik “+ Network” untuk mulai.</p>';
     return;
   }
   let html='';
@@ -1629,16 +1668,17 @@ const STARTER=[
 let curTab='introductions';
 function switchTab(name){
   curTab=name;
-  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));
+  document.querySelectorAll('nav button[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));
   document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('active',s.id==='tab-'+name));
   if(name==='contoh'){ layoutWireBus(document.getElementById('gxLadder')); }
   else if(name==='bebas'){ layoutWireBus(document.getElementById('ladder')); }
 }
-document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
+document.querySelectorAll('nav button[data-tab]').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
 
 document.getElementById('exPicker').innerHTML=Object.keys(EXAMPLES).map(k=>
   '<button class="btn secondary" data-ex="'+k+'" onclick="loadExample(\''+k+'\')">'+EXAMPLES[k].name+'</button>').join('');
 
+applyTheme(loadTheme());
 loadExample('konveyor');
 program=JSON.parse(JSON.stringify(STARTER));
 loadLabels(); buildLabelGrid();
