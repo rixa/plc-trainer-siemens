@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PLC Trainer — Siemens Style | TIA Portal / S7-1200</title>
 <style>
-  /* PLC Trainer — Siemens Style v1.3 (TIA Portal / SIMATIC S7-1200, CPU 1214C) — tema gelap pekat, tulisan & simbol ladder ditebelin lagi */
+  /* PLC Trainer — Siemens Style v1.4 (TIA Portal / SIMATIC S7-1200, CPU 1214C) — tema elegan: hitam pekat, judul serif, garis hairline, ruang lega; ladder & simulasi tidak diubah */
   :root{
     --bg:#E8E8E8; --panel:#ffffff; --panel2:#f2f5f7; --line:#c8d2dc;
     --text:#1c2733; --muted:#5a6b7c; --accent:#009999; --accent-d:#007a7a;
@@ -16,8 +16,8 @@
   /* Tema gelap pekat (default, v1.3 — hitam pekat, bukan abu-biru buram):
      teks putih murni, kontras tajam, tanpa warna pudar. */
   html[data-theme="dark"]{
-    --bg:#000000; --panel:#0d0d0d; --panel2:#161616; --line:#333333;
-    --text:#ffffff; --muted:#d4d4d4; --accent:#00d4d4; --accent-d:#4de8e8;
+    --bg:#000000; --panel:#000000; --panel2:#111111; --line:#262626;
+    --text:#EDEDE6; --muted:#9C9C94; --accent:#009999; --accent-d:#2BB5B5;
     --green:#2bff6b; --amber:#ffb020; --blue:#6ab0ff; --rail:#9ca3af;
     --ink:#ffffff; --gxbg:#000000; --code-bg:#161616; --code-fg:#ffd34d;
     --bad:#ff6b6b; --lamp-off:#262626; --amber-text:#ffbf47; --note-bg:#0a2e2e;
@@ -26,34 +26,37 @@
   html[data-theme="dark"] .el select, html[data-theme="dark"] .el input, html[data-theme="dark"] .orel select{border-color:#555555}
   *{box-sizing:border-box}
   body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:16px}
-  header{background:linear-gradient(135deg,#007a7a,#009999);border-bottom:3px solid var(--accent-d);padding:16px 20px;color:#fff}
-  header h1{margin:0;font-size:26px}
-  header h1 span{color:#c8f2f2}
-  header p{margin:4px 0 0;color:#d6f2f2;font-size:14.5px}
+  header{background:var(--bg);border-bottom:1px solid var(--line);padding:30px 20px 22px}
+  header .eyebrow{color:var(--accent);font-size:12px;letter-spacing:4px;text-transform:uppercase;font-weight:700;margin-bottom:10px}
+  header h1{margin:0;font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:34px;color:var(--text)}
+  header h1 span{color:var(--accent)}
+  header p{margin:10px 0 0;color:var(--muted);font-size:15px;max-width:900px;line-height:1.6}
   .online-badge{display:none;background:#ff7a00;color:#fff;font-weight:700;font-size:12px;border-radius:6px;padding:3px 10px;margin-left:10px;vertical-align:middle}
   .online-badge.on{display:inline-block}
-  nav{display:flex;gap:8px;padding:12px 20px 0;flex-wrap:wrap}
-  nav button{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px 8px 0 0;padding:10px 16px;font-size:16px;cursor:pointer}
-  nav button.theme-btn{margin-left:auto;border-radius:8px}
-  nav button.active{background:var(--panel);border-bottom:1px solid var(--panel);color:var(--accent-d);font-weight:700}
+  nav{display:flex;gap:4px;padding:14px 20px 0;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+  nav button{background:transparent;color:var(--muted);border:none;border-bottom:2px solid transparent;border-radius:0;padding:10px 16px;font-size:16px;cursor:pointer}
+  nav button:hover{color:var(--text)}
+  nav button.theme-btn{margin-left:auto;border:1px solid var(--line);border-radius:6px;margin-bottom:8px}
+  nav button.active{background:transparent;border-bottom:2px solid var(--accent);color:var(--text);font-weight:700}
   main{padding:14px 16px;max-width:none;width:100%;margin:0 auto}
-  section.tab{display:none;background:var(--panel);border:1px solid var(--line);border-radius:0 10px 10px 10px;padding:20px}
+  section.tab{display:none;background:var(--panel);border:none;padding:28px 20px}
   section.tab.active{display:block}
-  h2{margin-top:0;font-size:22px}
-  h3{color:var(--accent-d);margin:22px 0 8px;font-size:19px}
+  #tab-introductions{max-width:980px;margin:0 auto}
+  h2{margin-top:0;font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:32px}
+  h3{color:var(--text);margin:34px 0 10px;font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:24px;padding-bottom:10px;border-bottom:1px solid var(--line)}
   p,li{line-height:1.55;font-size:16px}
   .muted{color:var(--muted)}
   .hotword{color:var(--green)} .coldword{color:var(--blue)}
   .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin:14px 0}
-  .card{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:14px}
+  .card{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:14px}
   .card h4{margin:6px 0 4px;font-size:16.5px}
   .card p{margin:4px 0;font-size:14.5px;color:var(--muted)}
   .symbox{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px;text-align:center;min-height:64px;display:flex;align-items:center;justify-content:center}
-  table{border-collapse:collapse;width:100%;margin:10px 0;font-size:15px}
-  th,td{border:1px solid var(--line);padding:7px 10px;text-align:left}
-  th{background:var(--panel2)}
+  table{border-collapse:collapse;width:100%;margin:14px 0;font-size:15px}
+  th,td{border:none;border-bottom:1px solid var(--line);padding:9px 12px 9px 0;text-align:left}
+  th{background:transparent;color:var(--muted);font-size:12px;letter-spacing:2px;text-transform:uppercase;font-weight:400}
   code{background:var(--code-bg);padding:1px 6px;border-radius:4px;font-family:ui-monospace,Menlo,monospace;font-size:14px;color:var(--code-fg)}
-  .btn{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:9px 16px;font-size:15.5px;cursor:pointer;font-weight:600}
+  .btn{background:var(--accent);color:#fff;border:none;border-radius:6px;padding:9px 16px;font-size:15.5px;cursor:pointer;font-weight:600}
   .btn.secondary{background:var(--panel);border:1px solid var(--line);color:var(--text)}
   .btn.green{background:#128a3e}
   .btn.small{padding:2px 8px;font-size:13px}
@@ -61,17 +64,18 @@
   .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;align-items:center}
   .status{font-weight:700}
   .status.run{color:var(--green)} .status.stop{color:var(--amber)}
-  .note{background:var(--note-bg);border-left:4px solid var(--accent);padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0;font-size:15.5px}
-  details{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:12px 0}
+  .note{background:transparent;border-left:1px solid var(--accent);padding:4px 0 4px 16px;border-radius:0;margin:16px 0;font-size:15.5px;color:var(--muted)}
+  .note b,.note strong{color:var(--text)}
+  details{background:transparent;border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0}
   details summary{cursor:pointer;font-weight:600;color:var(--accent-d);font-size:16px}
   details[open] summary{margin-bottom:8px}
-  .guide{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
+  .guide{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:14px;margin:12px 0}
   .guide h4{margin:0 0 8px}
   .guide p{margin:6px 0}
   /* IO */
   .io-panel{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
   @media(max-width:760px){.io-panel{grid-template-columns:1fr}}
-  .io-box{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px}
+  .io-box{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:12px}
   .io-box h4{margin:0 0 10px;font-size:15px;color:var(--muted)}
   .io-grid{display:flex;gap:8px;flex-wrap:wrap}
   .xbtn{background:var(--panel);border:2px solid var(--line);color:var(--text);border-radius:8px;padding:8px 0;width:64px;cursor:pointer;font-weight:700;font-size:14.5px}
@@ -108,7 +112,7 @@
   .gx-out{display:flex;align-items:center;flex:none}
   .gx-end{color:var(--ink);font-size:14.5px;font-weight:700;padding-left:40px}
   /* network header (TIA: "Network 1" + title + comment) */
-  .nw-head{background:var(--note-bg);border-left:4px solid var(--accent);border-radius:0 6px 6px 0;padding:5px 10px;margin:10px 0 2px;font-size:14.5px;color:var(--text);display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+  .nw-head{background:transparent;border-left:1px solid var(--accent);border-radius:0;padding:5px 10px;margin:10px 0 2px;font-size:14.5px;color:var(--text);display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
   .nw-head b{color:var(--accent-d)}
   .nw-head .nw-comment{color:var(--muted);font-style:italic;font-size:14px}
   .nw-head input{border:1px solid transparent;background:transparent;font-size:14.5px;padding:2px 4px;border-radius:4px;color:var(--text)}
@@ -172,11 +176,11 @@
   .outstack{display:flex;flex-direction:column;gap:6px}
   .rungtools{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 10px 40px;padding:0 0 6px;border-bottom:2px solid #475569}
   /* simulasi mesin Mode Bebas (2D ringan) */
-  .simpanel{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px;margin:12px 0}
+  .simpanel{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:12px;margin:12px 0}
   .stickybar{position:sticky;top:0;z-index:60;background:var(--panel);padding:8px 0 4px;margin:0 0 6px}
   .simpanel h4{margin:0 0 10px;font-size:15px;color:var(--muted)}
   .simgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-  .simcard{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}
+  .simcard{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px;text-align:center}
   .simcard svg{width:100%;max-width:150px;height:auto;display:block;margin:0 auto}
   .simcard .simlabel{font-weight:700;font-size:14.5px;margin-top:6px;color:var(--text)}
   .simcard .simstate{font-size:13.5px;color:var(--muted)}
@@ -223,11 +227,11 @@
   .devlist h4{margin:0 0 8px;font-size:15px;color:var(--accent-d)}
   .devrow{display:flex;gap:10px;align-items:flex-start;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 10px;margin:6px 0;font-size:15px;line-height:1.45}
   .devrow code{flex:none;min-width:64px;text-align:center}
-  .ex{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
+  .ex{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:14px;margin:12px 0}
   .ex h4{margin:0 0 6px}
   .ex .result{margin-top:8px;font-weight:700}
   .ok{color:var(--green)} .bad{color:var(--bad)}
-  footer{padding:16px 20px;color:var(--muted);font-size:14px;text-align:center}
+  footer{padding:20px;color:var(--muted);font-size:12px;letter-spacing:2px;text-transform:uppercase;text-align:center}
   /* geometri ringkas (ikut Mitsubishi v5.10–v5.13): label 16px + simbol 30px ->
      garis kabel di 31px dari atas elemen (editor); contoh TIA di 45px
      (label 30px). Loop OR: vertikal .orvert dari garis kabel turun ke kontak
@@ -279,6 +283,7 @@
 </head>
 <body>
 <header>
+  <div class="eyebrow">TIA Portal · SIMATIC S7-1200 · CPU 1214C</div>
   <h1>PLC Trainer <span>— Siemens Style</span> <span class="online-badge" id="onlineBadge">● ONLINE</span></h1>
   <p>Pengenalan PLC Siemens (TIA Portal / SIMATIC S7-1200, CPU 1214C): alamat I · Q · M — contoh rangkaian pabrik dengan simulasi mesin bergerak dan editor ladder bebas (Networks).</p>
 </header>
