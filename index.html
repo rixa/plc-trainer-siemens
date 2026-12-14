@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PLC Trainer — Siemens Style | TIA Portal / S7-1200</title>
 <style>
-  /* PLC Trainer — Siemens Style v1.5 (TIA Portal / SIMATIC S7-1200, CPU 1214C) — efek suara motor WebAudio di Mode Bebas + Contoh bermotor; logika PLC tidak diubah */
+  /* PLC Trainer — Siemens Style v1.6 (TIA Portal / SIMATIC S7-1200, CPU 1214C) — suara motor Contoh Simulasi juga lewat Panduan/+1 Scan, lebih kedengaran di speaker laptop; logika PLC tidak diubah */
   :root{
     --bg:#E8E8E8; --panel:#ffffff; --panel2:#f2f5f7; --line:#c8d2dc;
     --text:#1c2733; --muted:#5a6b7c; --accent:#009999; --accent-d:#007a7a;
@@ -292,6 +292,7 @@
   <button data-tab="contoh">🏭 Contoh Simulasi</button>
   <button data-tab="bebas">🛠️ Mode Bebas</button>
   <button id="soundBtn" class="theme-btn" onclick="toggleSound()" title="Suara motor saat berputar" aria-pressed="true">🔊 Sound ON</button>
+  <button id="soundTestBtn" class="theme-btn" onclick="testSound()" title="Bunyikan dengung motor sebentar buat ngetes speaker">▶ Tes suara</button>
   <button id="themeBtn" class="theme-btn" onclick="toggleTheme()" title="Ganti tema gelap / terang">☀️ Terang</button>
 </nav>
 <main>
@@ -983,6 +984,10 @@ const EXAMPLES={
 };
 
 let exKey='konveyor', exState=freshState(), exInputs={}, exRunning=false, exTimer=null, machineState=null;
+/* Gate suara contoh: true sesudah RUN / langkah panduan / +1 scan, jadi
+   motor yang outputnya ON tetap bunyi walau loop RUN tidak jalan.
+   STOP, Reset, dan ganti contoh mematikannya lagi. */
+let exSoundArmed=false;
 I_DEVS.forEach(d=>exInputs[d]=false);
 
 function freshMachine(type){
@@ -1003,6 +1008,7 @@ function findBoxDb(prog,dev){
   return null;
 }
 function loadExample(key){
+  exSoundArmed=false;
   exKey=key;
   const ex=EXAMPLES[key];
   exState=freshState();
@@ -1316,11 +1322,12 @@ function exToggleRun(){
   exRunning=!exRunning;
   const btn=document.getElementById('exBtnRun'), st=document.getElementById('exRunStatus');
   document.getElementById('onlineBadge').classList.toggle('on',exRunning||running);
-  if(exRunning){ btn.textContent='⏸ STOP'; st.textContent='▶ RUN (scan 100 ms)'; st.className='status run'; exTimer=setInterval(exTick,100); }
-  else { btn.textContent='▶ RUN'; st.textContent='■ STOP'; st.className='status stop'; clearInterval(exTimer); }
+  if(exRunning){ exSoundArmed=true; btn.textContent='⏸ STOP'; st.textContent='▶ RUN (scan 100 ms)'; st.className='status run'; exTimer=setInterval(exTick,100); }
+  else { exSoundArmed=false; btn.textContent='▶ RUN'; st.textContent='■ STOP'; st.className='status stop'; clearInterval(exTimer); }
   syncMotorSound();
 }
 function exReset(){
+  exSoundArmed=false;
   exState=freshState();
   I_DEVS.forEach(d=>exInputs[d]=false);
   machineState=freshMachine(EXAMPLES[exKey].machine.type);
@@ -1354,7 +1361,7 @@ function exOneScan(){
   const msg=exDiffEvent(before, exSnapshot());
   if(msg) exLastEvent='Scan '+exScanCount+': '+msg;
 }
-function exStepOnce(){ exOneScan(); exUpdateAll(); }
+function exStepOnce(){ unlockAudio(); exSoundArmed=true; exOneScan(); exUpdateAll(); syncMotorSound(); }
 function guideRender(){
   const g=EXAMPLES[exKey].guide||[];
   const txt=document.getElementById('guideText'), btn=document.getElementById('guideBtn');
@@ -1363,8 +1370,10 @@ function guideRender(){
   else { txt.innerHTML='<b>Langkah '+(guideIdx+1)+' dari '+g.length+':</b> '+g[guideIdx].t; btn.textContent='▶ Jalankan Langkah Ini'; }
 }
 function guideNext(){
+  unlockAudio();
   const ex=EXAMPLES[exKey], g=ex.guide||[];
   if(guideIdx>=g.length) return;
+  exSoundArmed=true;
   const s=g[guideIdx];
   Object.keys(s.set||{}).forEach(k=>{ if(!ex.sensors.includes(k)) exInputs[k]=s.set[k]; });
   const n=s.scans||1;
@@ -1372,6 +1381,7 @@ function guideNext(){
   exUpdateAll();
   guideIdx++;
   guideRender();
+  syncMotorSound();
 }
 function guideReset(){ exReset(); }
 
@@ -1690,7 +1700,7 @@ const SOUND_KEY='siemensTrainerSoundV1';
 let soundOn=true;
 try{ soundOn=localStorage.getItem(SOUND_KEY)!=='off'; }catch(e){}
 let audioCtx=null, motorGain=null, motorWhine=null, motorNoiseFilter=null;
-let motorSoundTarget=0;
+let motorSoundTarget=0, soundTestUntil=0, soundTestTimer=null;
 function updateSoundBtn(){
   const b=document.getElementById('soundBtn'); if(!b) return;
   b.textContent=soundOn?'🔊 Sound ON':'🔇 Sound OFF';
@@ -1711,15 +1721,20 @@ function unlockAudio(){
         o.type=type; o.frequency.value=freq; gn.gain.value=g;
         o.connect(gn); gn.connect(motorGain); o.start(); return o;
       };
-      addOsc('sine',100,0.52);        /* dengung dasar motor (2x frekuensi jala-jala) */
-      addOsc('triangle',200,0.16);    /* harmoniknya */
-      motorWhine=addOsc('sine',590,0.075); /* siulan rotor, naik-turun ikut kecepatan */
+      /* Speaker laptop kecil nyaris tidak bisa 100 Hz, jadi energinya
+         sengaja ditaruh juga di harmonik 200/300/400 Hz + siulan rotor.
+         Jumlah puncaknya tetap jauh di bawah clipping di gain maksimum. */
+      addOsc('sine',100,0.40);        /* dengung dasar motor (2x frekuensi jala-jala) */
+      addOsc('triangle',200,0.24);    /* harmonik yang benar-benar keluar di speaker kecil */
+      addOsc('triangle',300,0.14);
+      addOsc('sine',400,0.07);
+      motorWhine=addOsc('sine',600,0.09); /* siulan rotor, naik-turun ikut kecepatan */
       const len=audioCtx.sampleRate*2, buf=audioCtx.createBuffer(1,len,audioCtx.sampleRate), ch=buf.getChannelData(0);
       let last=0;
       for(let i=0;i<len;i++){ const w=Math.random()*2-1; last=(last+0.035*w)/1.035; ch[i]=last*2.6; } /* desis kipas, bukan static kasar */
       const noise=audioCtx.createBufferSource(); noise.buffer=buf; noise.loop=true;
       motorNoiseFilter=audioCtx.createBiquadFilter(); motorNoiseFilter.type='lowpass'; motorNoiseFilter.frequency.value=850; motorNoiseFilter.Q.value=0.7;
-      const ng=audioCtx.createGain(); ng.gain.value=0.30;
+      const ng=audioCtx.createGain(); ng.gain.value=0.22;
       noise.connect(motorNoiseFilter); motorNoiseFilter.connect(ng); ng.connect(motorGain); noise.start();
     }
     if(audioCtx.state==='suspended') audioCtx.resume();
@@ -1730,6 +1745,15 @@ function toggleSound(){
   try{ localStorage.setItem(SOUND_KEY,soundOn?'on':'off'); }catch(e){}
   updateSoundBtn();
   if(soundOn) unlockAudio();
+  else { soundTestUntil=0; clearTimeout(soundTestTimer); }
+  syncMotorSound();
+}
+function testSound(){
+  if(!soundOn){ soundOn=true; try{ localStorage.setItem(SOUND_KEY,'on'); }catch(e){} updateSoundBtn(); }
+  unlockAudio();
+  soundTestUntil=Date.now()+1200;
+  clearTimeout(soundTestTimer);
+  soundTestTimer=setTimeout(()=>{ soundTestUntil=0; syncMotorSound(); },1250);
   syncMotorSound();
 }
 /* Level + nada yang diinginkan sekarang. 0 = senyap.
@@ -1738,30 +1762,31 @@ function toggleSound(){
    rangkaian generik lain cukup dihitung dari kartu motor Q0.0-Q0.2. */
 function desiredMotorSound(){
   if(!soundOn || document.hidden) return {level:0,pitch:1};
-  const low={level:0.062,pitch:0.80}, high={level:0.095,pitch:1.20};
+  if(Date.now()<soundTestUntil) return {level:0.17,pitch:1.10};
+  const low={level:0.12,pitch:0.78}, normal={level:0.16,pitch:1}, high={level:0.20,pitch:1.22};
   if(curTab==='bebas'){
     if(!running) return {level:0,pitch:1};
     const Y=state.bits, n=['Q0.0','Q0.1','Q0.2'].filter(d=>Y[d]).length;
     if(!n) return {level:0,pitch:1};
     if(Y['Q0.2'] && /DELTA/i.test(getLabel('Q0.2'))) return high;
     if(Y['Q0.1'] && /STAR/i.test(getLabel('Q0.1'))) return low;
-    return {level:Math.min(0.095,0.072+0.012*(n-1)),pitch:1+0.05*(n-1)};
+    return {level:Math.min(0.20,0.16+0.02*(n-1)),pitch:1+0.05*(n-1)};
   }
   if(curTab==='contoh'){
-    if(!exRunning) return {level:0,pitch:1};
+    if(!exRunning && !exSoundArmed) return {level:0,pitch:1};
     const Y=exState.bits;
     if(exKey==='stardelta'){
       if(!Y['Q0.0']) return {level:0,pitch:1};
       if(Y['Q0.2']) return high;
       if(Y['Q0.1']) return low;
-      return {level:0.072,pitch:1};
+      return normal;
     }
     if(exKey==='duamotor'){
       const n=(Y['Q0.0']?1:0)+(Y['Q0.1']?1:0);
-      return n?{level:0.072+0.016*(n-1),pitch:1+0.06*(n-1)}:{level:0,pitch:1};
+      return n?{level:0.16+0.03*(n-1),pitch:1+0.06*(n-1)}:{level:0,pitch:1};
     }
-    if(exKey==='fwdrev') return (Y['Q0.0']||Y['Q0.1'])?{level:0.075,pitch:1}:{level:0,pitch:1};
-    if(exKey==='konveyor'||exKey==='motor'||exKey==='tangki') return Y['Q0.0']?{level:0.072,pitch:1}:{level:0,pitch:1};
+    if(exKey==='fwdrev') return (Y['Q0.0']||Y['Q0.1'])?normal:{level:0,pitch:1};
+    if(exKey==='konveyor'||exKey==='motor'||exKey==='tangki') return Y['Q0.0']?normal:{level:0,pitch:1};
     return {level:0,pitch:1}; /* lampu lalu lintas + flasher: tidak ada motor */
   }
   return {level:0,pitch:1};
@@ -1774,7 +1799,7 @@ function syncMotorSound(){
   /* Ramp halus: motor spin-up / spin-down, tanpa klik keras. */
   motorGain.gain.setTargetAtTime(d.level,t,d.level>0?0.22:0.14);
   if(d.level>0){
-    motorWhine.frequency.setTargetAtTime(590*d.pitch,t,0.25);
+    motorWhine.frequency.setTargetAtTime(600*d.pitch,t,0.25);
     motorNoiseFilter.frequency.setTargetAtTime(850*d.pitch,t,0.25);
   }
 }
@@ -1783,6 +1808,7 @@ document.addEventListener('visibilitychange',syncMotorSound);
 /* ================= TABS & INIT ================= */
 let curTab='introductions';
 function switchTab(name){
+  unlockAudio();
   curTab=name;
   document.querySelectorAll('nav button[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));
   document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('active',s.id==='tab-'+name));
