@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PLC Trainer — Siemens Style | TIA Portal / S7-1200</title>
 <style>
-  /* PLC Trainer — Siemens Style v1.4 (TIA Portal / SIMATIC S7-1200, CPU 1214C) — tema elegan: hitam pekat, judul serif, garis hairline, ruang lega; ladder & simulasi tidak diubah */
+  /* PLC Trainer — Siemens Style v1.5 (TIA Portal / SIMATIC S7-1200, CPU 1214C) — efek suara motor WebAudio di Mode Bebas + Contoh bermotor; logika PLC tidak diubah */
   :root{
     --bg:#E8E8E8; --panel:#ffffff; --panel2:#f2f5f7; --line:#c8d2dc;
     --text:#1c2733; --muted:#5a6b7c; --accent:#009999; --accent-d:#007a7a;
@@ -291,6 +291,7 @@
   <button data-tab="introductions" class="active">📖 Introductions</button>
   <button data-tab="contoh">🏭 Contoh Simulasi</button>
   <button data-tab="bebas">🛠️ Mode Bebas</button>
+  <button id="soundBtn" class="theme-btn" onclick="toggleSound()" title="Suara motor saat berputar" aria-pressed="true">🔊 Sound ON</button>
   <button id="themeBtn" class="theme-btn" onclick="toggleTheme()" title="Ganti tema gelap / terang">☀️ Terang</button>
 </nav>
 <main>
@@ -1016,8 +1017,10 @@ function loadExample(key){
   document.querySelectorAll('#exPicker .btn').forEach(b=>b.classList.toggle('sel',b.dataset.ex===key));
   exRenderAll();
   guideRender();
+  syncMotorSound();
 }
 function exToggleInput(d){
+  unlockAudio();
   if(EXAMPLES[exKey].sensors.includes(d)) return;
   exInputs[d]=!exInputs[d];
   exRenderInputs();
@@ -1305,14 +1308,17 @@ function buildMachine(){ buildMachineSVG(); }
 function updateMachine(){ updateMachineSVG(); }
 function exTick(){
   exOneScan();
+  syncMotorSound();
   if(!document.hidden) exUpdateAll();
 }
 function exToggleRun(){
+  unlockAudio();
   exRunning=!exRunning;
   const btn=document.getElementById('exBtnRun'), st=document.getElementById('exRunStatus');
   document.getElementById('onlineBadge').classList.toggle('on',exRunning||running);
   if(exRunning){ btn.textContent='⏸ STOP'; st.textContent='▶ RUN (scan 100 ms)'; st.className='status run'; exTimer=setInterval(exTick,100); }
   else { btn.textContent='▶ RUN'; st.textContent='■ STOP'; st.className='status stop'; clearInterval(exTimer); }
+  syncMotorSound();
 }
 function exReset(){
   exState=freshState();
@@ -1321,6 +1327,7 @@ function exReset(){
   exScanCount=0; exLastEvent='—'; guideIdx=0;
   exRenderAll();
   guideRender();
+  syncMotorSound();
 }
 /* ================= PANDUAN STEP-BY-STEP ================= */
 let guideIdx=0, exScanCount=0, exLastEvent='—';
@@ -1401,8 +1408,8 @@ function newOut(dev){ return {kind:'OUT',dev:dev||'Q0.0'}; }
 function newNetwork(){ return {title:'Network Baru',comment:'',branches:[[newEl()]],outs:[newOut()]}; }
 function ensureOuts(rung){ if(!rung.outs){ rung.outs=[rung.out||newOut()]; delete rung.out; } return rung.outs; }
 function addNetwork(){ program.push(newNetwork()); renderLadder(); }
-function clearProgram(){ program=[]; state=freshState(); renderLadder(); renderMonitor(); renderOutputs(); }
-function resetSim(){ state=freshState(); renderLadder(); renderMonitor(); renderOutputs(); }
+function clearProgram(){ program=[]; state=freshState(); renderLadder(); renderMonitor(); renderOutputs(); syncMotorSound(); }
+function resetSim(){ state=freshState(); renderLadder(); renderMonitor(); renderOutputs(); syncMotorSound(); }
 function opts(list,sel,fmt){ return list.map(d=>'<option value="'+d+'"'+(d===sel?' selected':'')+'>'+(fmt?fmt(d):d)+'</option>').join(''); }
 function elPower(el){ return elPow(state,el,inputs); }
 
@@ -1629,7 +1636,7 @@ function renderInputs(){
   }).join('');
   if(html!==inCache){ inCache=html; document.getElementById('inputPanel').innerHTML=html; }
 }
-function toggleInput(d){ inputs[d]=!inputs[d]; renderInputs(); if(!running){ updateLadderHot(); } }
+function toggleInput(d){ unlockAudio(); inputs[d]=!inputs[d]; renderInputs(); if(!running){ updateLadderHot(); } }
 function renderOutputs(){
   const html=Q_DEVS.map(d=>{
     const l=getLabel(d);
@@ -1656,19 +1663,122 @@ function renderMonitor(){
   C_DEVS.forEach(d=>{ const c=state.counters[d]; if(c.pv>0){ const db=findBoxDb(program,d); html+='<div class="mon"><b>'+d+(db?' &quot;'+esc(db)+'&quot;':'')+'</b> : CV '+c.cur+' / PV '+c.pv+(c.done?' <span class="on">Q ON</span>':'')+'</div>'; } });
   if(html!==monCache){ monCache=html; document.getElementById('monitor').innerHTML=html; }
 }
-function tick(){ step(state,program,inputs); if(!document.hidden){ updateLadderHot(); renderOutputs(); renderMonitor(); } }
+function tick(){ step(state,program,inputs); syncMotorSound(); if(!document.hidden){ updateLadderHot(); renderOutputs(); renderMonitor(); } }
 function toggleRun(){
+  unlockAudio();
   running=!running;
   const btn=document.getElementById('btnRun'), st=document.getElementById('runStatus');
   document.getElementById('onlineBadge').classList.toggle('on',exRunning||running);
   if(running){ btn.textContent='⏸ STOP'; st.textContent='▶ RUN (scan 100 ms)'; st.className='status run'; timerId=setInterval(tick,100); }
   else { btn.textContent='▶ RUN'; st.textContent='■ STOP'; st.className='status stop'; clearInterval(timerId); updateLadderHot(); }
+  syncMotorSound();
 }
 
 /* ================= STARTER PROGRAM (Mode Bebas default) ================= */
 const STARTER=[
   {title:'Motor Start-Stop',comment:'Seal-in: START mengunci motor',branches:[[{kind:'NO',dev:'I0.0',or:[{kind:'NO',dev:'Q0.0'}]},{kind:'NC',dev:'I0.1'}]], outs:[{kind:'OUT',dev:'Q0.0'}]}
 ];
+
+
+/* ================= SUARA MOTOR (WebAudio, satu mesin global) ================= */
+/* Dengung motor listrik sintetis: hum 100 Hz + harmonik + desis kipas.
+   Hanya tab AKTIF yang didengar, jadi loop Mode Bebas dan Contoh yang
+   sama-sama jalan tidak pernah bunyi dobel. Node audio dibuat sekali
+   (dari gesture pengguna) lalu dipakai terus; mati = gain diramp ke 0,
+   jadi tidak ada oscillator bocor/dobel. */
+const SOUND_KEY='siemensTrainerSoundV1';
+let soundOn=true;
+try{ soundOn=localStorage.getItem(SOUND_KEY)!=='off'; }catch(e){}
+let audioCtx=null, motorGain=null, motorWhine=null, motorNoiseFilter=null;
+let motorSoundTarget=0;
+function updateSoundBtn(){
+  const b=document.getElementById('soundBtn'); if(!b) return;
+  b.textContent=soundOn?'🔊 Sound ON':'🔇 Sound OFF';
+  b.setAttribute('aria-pressed',soundOn?'true':'false');
+}
+function unlockAudio(){
+  if(!soundOn) return;
+  try{
+    if(!audioCtx){
+      const AC=window.AudioContext||window.webkitAudioContext;
+      if(!AC) return;
+      audioCtx=new AC();
+      motorGain=audioCtx.createGain(); motorGain.gain.value=0;
+      const tone=audioCtx.createBiquadFilter(); tone.type='lowpass'; tone.frequency.value=1400; tone.Q.value=0.6;
+      motorGain.connect(tone); tone.connect(audioCtx.destination);
+      const addOsc=(type,freq,g)=>{
+        const o=audioCtx.createOscillator(), gn=audioCtx.createGain();
+        o.type=type; o.frequency.value=freq; gn.gain.value=g;
+        o.connect(gn); gn.connect(motorGain); o.start(); return o;
+      };
+      addOsc('sine',100,0.52);        /* dengung dasar motor (2x frekuensi jala-jala) */
+      addOsc('triangle',200,0.16);    /* harmoniknya */
+      motorWhine=addOsc('sine',590,0.075); /* siulan rotor, naik-turun ikut kecepatan */
+      const len=audioCtx.sampleRate*2, buf=audioCtx.createBuffer(1,len,audioCtx.sampleRate), ch=buf.getChannelData(0);
+      let last=0;
+      for(let i=0;i<len;i++){ const w=Math.random()*2-1; last=(last+0.035*w)/1.035; ch[i]=last*2.6; } /* desis kipas, bukan static kasar */
+      const noise=audioCtx.createBufferSource(); noise.buffer=buf; noise.loop=true;
+      motorNoiseFilter=audioCtx.createBiquadFilter(); motorNoiseFilter.type='lowpass'; motorNoiseFilter.frequency.value=850; motorNoiseFilter.Q.value=0.7;
+      const ng=audioCtx.createGain(); ng.gain.value=0.30;
+      noise.connect(motorNoiseFilter); motorNoiseFilter.connect(ng); ng.connect(motorGain); noise.start();
+    }
+    if(audioCtx.state==='suspended') audioCtx.resume();
+  }catch(e){}
+}
+function toggleSound(){
+  soundOn=!soundOn;
+  try{ localStorage.setItem(SOUND_KEY,soundOn?'on':'off'); }catch(e){}
+  updateSoundBtn();
+  if(soundOn) unlockAudio();
+  syncMotorSound();
+}
+/* Level + nada yang diinginkan sekarang. 0 = senyap.
+   STAR lebih pelan/rendah, DELTA lebih kencang/tinggi. Di Mode Bebas
+   perlakuan STAR/DELTA itu hanya kalau PLC Tags-nya memang begitu,
+   rangkaian generik lain cukup dihitung dari kartu motor Q0.0-Q0.2. */
+function desiredMotorSound(){
+  if(!soundOn || document.hidden) return {level:0,pitch:1};
+  const low={level:0.062,pitch:0.80}, high={level:0.095,pitch:1.20};
+  if(curTab==='bebas'){
+    if(!running) return {level:0,pitch:1};
+    const Y=state.bits, n=['Q0.0','Q0.1','Q0.2'].filter(d=>Y[d]).length;
+    if(!n) return {level:0,pitch:1};
+    if(Y['Q0.2'] && /DELTA/i.test(getLabel('Q0.2'))) return high;
+    if(Y['Q0.1'] && /STAR/i.test(getLabel('Q0.1'))) return low;
+    return {level:Math.min(0.095,0.072+0.012*(n-1)),pitch:1+0.05*(n-1)};
+  }
+  if(curTab==='contoh'){
+    if(!exRunning) return {level:0,pitch:1};
+    const Y=exState.bits;
+    if(exKey==='stardelta'){
+      if(!Y['Q0.0']) return {level:0,pitch:1};
+      if(Y['Q0.2']) return high;
+      if(Y['Q0.1']) return low;
+      return {level:0.072,pitch:1};
+    }
+    if(exKey==='duamotor'){
+      const n=(Y['Q0.0']?1:0)+(Y['Q0.1']?1:0);
+      return n?{level:0.072+0.016*(n-1),pitch:1+0.06*(n-1)}:{level:0,pitch:1};
+    }
+    if(exKey==='fwdrev') return (Y['Q0.0']||Y['Q0.1'])?{level:0.075,pitch:1}:{level:0,pitch:1};
+    if(exKey==='konveyor'||exKey==='motor'||exKey==='tangki') return Y['Q0.0']?{level:0.072,pitch:1}:{level:0,pitch:1};
+    return {level:0,pitch:1}; /* lampu lalu lintas + flasher: tidak ada motor */
+  }
+  return {level:0,pitch:1};
+}
+function syncMotorSound(){
+  const d=desiredMotorSound();
+  motorSoundTarget=d.level;
+  if(!audioCtx||!motorGain) return;
+  const t=audioCtx.currentTime;
+  /* Ramp halus: motor spin-up / spin-down, tanpa klik keras. */
+  motorGain.gain.setTargetAtTime(d.level,t,d.level>0?0.22:0.14);
+  if(d.level>0){
+    motorWhine.frequency.setTargetAtTime(590*d.pitch,t,0.25);
+    motorNoiseFilter.frequency.setTargetAtTime(850*d.pitch,t,0.25);
+  }
+}
+document.addEventListener('visibilitychange',syncMotorSound);
 
 /* ================= TABS & INIT ================= */
 let curTab='introductions';
@@ -1678,6 +1788,7 @@ function switchTab(name){
   document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('active',s.id==='tab-'+name));
   if(name==='contoh'){ layoutWireBus(document.getElementById('gxLadder')); }
   else if(name==='bebas'){ layoutWireBus(document.getElementById('ladder')); }
+  syncMotorSound();
 }
 document.querySelectorAll('nav button[data-tab]').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
 
@@ -1685,6 +1796,7 @@ document.getElementById('exPicker').innerHTML=Object.keys(EXAMPLES).map(k=>
   '<button class="btn secondary" data-ex="'+k+'" onclick="loadExample(\''+k+'\')">'+EXAMPLES[k].name+'</button>').join('');
 
 applyTheme(loadTheme());
+updateSoundBtn();
 loadExample('konveyor');
 program=JSON.parse(JSON.stringify(STARTER));
 loadLabels(); buildLabelGrid();
